@@ -13,7 +13,7 @@ export type Circle = {
 }
 
 export const circle: Circle = {
-  name: 'HARAPAN INDAH',
+  name: 'Harapan Indah',
   members: [
     // 1. paling kiri, kaos putih "773"
     { name: 'femboys', keterangan: 'Keterangan belum diisi' },

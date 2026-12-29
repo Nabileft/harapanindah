@@ -75,7 +75,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 665px) {
   .hero[data-layout='fullscreen'] .hero-frame {
     /* Penuhi tinggi layar penuh seperti banner Jejak Kita. */
     --w: max(100cqw, calc(100cqh * 3 / 4));
@@ -91,8 +91,8 @@
     z-index: 1;
     background: linear-gradient(
       to top,
-      rgb(4 13 28 / 0.82) 0%,
-      rgb(4 13 28 / 0.22) 38%,
+      rgb(4 13 28 / 0.78) 0%,
+      rgb(4 13 28 / 0.18) 38%,
       transparent 62%
     );
     pointer-events: none;
@@ -102,11 +102,12 @@
     display: none;
   }
 
-  /* Posisi judul di HP mengikuti banner Jejak Kita: penuh selebar layar, tepat di atas dock Safari. */
+  /* Posisi judul di HP mengikuti banner Jejak Kita & A24: rapat bawah, fleksibel di semua browser HP. */
   .hero[data-layout='fullscreen'] .hero-title {
     z-index: 2;
-    bottom: clamp(7.25rem, 16.5lvh, 9rem);
-    font-size: calc(92vw / var(--title-em));
+    bottom: 1.35rem;
+    padding-bottom: 0.12em;
+    font-size: calc(93vw / var(--title-em));
     color: #ffffff;
     pointer-events: none;
   }
@@ -182,15 +183,16 @@
   bottom: calc(39% - 0.18em);
   translate: -50% 0;
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
+  font-family: var(--font-banner);
+  font-weight: 485;
   font-synthesis: none;
   /* Selebar rombongan (84% foto), tapi tidak kebesaran kalau namanya pendek. */
   font-size: min(100cqw * 0.84 / var(--title-em), 100cqw * 0.2);
-  line-height: 0.8;
-  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+  text-transform: none;
   white-space: nowrap;
-  color: var(--color-flash);
+  color: #ffffff;
   transition: opacity 0.35s var(--ease-soft);
 }
 

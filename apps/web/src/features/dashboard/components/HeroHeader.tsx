@@ -57,11 +57,18 @@ export function HeroHeader({ layout = 'fullscreen' }: { layout?: HeroLayout }) {
     const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
     const measure = () => {
       if (cancelled) return
-      setTitleEm(el.getBoundingClientRect().width / parseFloat(getComputedStyle(el).fontSize))
+      const fontSize = parseFloat(getComputedStyle(el).fontSize)
+      if (!fontSize) return
+      const width = el.getBoundingClientRect().width
+      if (width > 0) setTitleEm(width / fontSize)
     }
+    measure()
     document.fonts.load(font, circle.name).then(measure, measure)
+    document.fonts.ready.then(measure, measure)
+    document.fonts.addEventListener('loadingdone', measure)
     return () => {
       cancelled = true
+      document.fonts.removeEventListener('loadingdone', measure)
     }
   }, [])
 

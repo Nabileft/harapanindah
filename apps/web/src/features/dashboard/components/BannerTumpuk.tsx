@@ -85,7 +85,7 @@ export function BannerTumpuk({ kenangan, langganan, onPilihFitur }: BannerTumpuk
       for (const slide of slides) {
         const rect = slide.getBoundingClientRect()
         const progress = Math.min(1, Math.max(0, rect.top / tinggi))
-        slide.style.setProperty('--geser', `${(-progress * 9).toFixed(2)}%`)
+        slide.style.setProperty('--geser', `${(-progress * 4.5).toFixed(2)}%`)
       }
     }
 
