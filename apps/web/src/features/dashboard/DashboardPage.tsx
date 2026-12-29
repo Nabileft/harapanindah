@@ -1,14 +1,22 @@
-import { DaftarFitur } from '../fitur/DaftarFitur'
-import { HeroHeader } from './components/HeroHeader'
-import { Sapaan } from './components/Sapaan'
+import { useRef } from 'react'
+import { DaftarFitur, type DaftarFiturHandle } from '../fitur/DaftarFitur'
+import { useLangganan } from '../langganan/useLangganan'
+import { useMemories } from '../peta/useMemories'
+import { BannerTumpuk } from './components/BannerTumpuk'
 
 export function DashboardPage() {
+  const kenangan = useMemories()
+  const langganan = useLangganan()
+  const daftarRef = useRef<DaftarFiturHandle>(null)
+
   return (
-    <>
-      <Sapaan />
-      {/* layout="fullscreen": foto memenuhi layar. Ganti ke "framed" untuk foto utuh di tengah. */}
-      <HeroHeader layout="fullscreen" />
-      <DaftarFitur />
-    </>
+    <main>
+      <BannerTumpuk
+        kenangan={kenangan}
+        langganan={langganan}
+        onPilihFitur={(id) => daftarRef.current?.buka(id)}
+      />
+      <DaftarFitur ref={daftarRef} kenangan={kenangan} langganan={langganan} />
+    </main>
   )
 }

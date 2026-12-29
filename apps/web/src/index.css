@@ -5,9 +5,17 @@
   --color-night: #0c1622;
   --color-deep: #040d1c;
   --color-flash: #f4f3ee;
-  --color-sand: #d6cdb0;
+  --color-sand: #ffffff;
 
-  --color-muted: rgb(214 205 176 / 0.72);
+  --color-muted: rgb(255 255 255 / 0.72);
+
+  /* Tema halaman terang (gaya editorial A24). */
+  --color-bg: #ffffff;
+  --color-ink: #0a0a0a;
+  --color-ink-soft: rgb(10 10 10 / 0.72);
+  --color-ink-muted: rgb(10 10 10 / 0.58);
+  --color-line: rgb(10 10 10 / 0.14);
+  --color-surface: #f5f5f3;
 
   /* Huruf semua teks, mirip huruf situs A24 (NB International). */
   --font-sans: 'Inter Tight Variable', 'Helvetica Neue', Arial, sans-serif;
@@ -20,14 +28,14 @@
 
 @layer base {
   html {
-    color-scheme: dark;
-    background-color: var(--color-night);
+    color-scheme: light;
+    background-color: var(--color-bg);
   }
 
   body {
     min-height: 100svh;
-    background-color: var(--color-night);
-    color: var(--color-flash);
+    background-color: var(--color-bg);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -62,27 +70,27 @@
 
   .button:focus-visible,
   .icon-button:focus-visible {
-    outline: 2px solid var(--color-sand);
+    outline: 2px solid var(--color-ink);
     outline-offset: 3px;
   }
 
   .button-primary {
-    background: var(--color-flash);
-    color: var(--color-deep);
+    background: var(--color-ink);
+    color: #ffffff;
   }
 
   .button-primary:not(:disabled):hover {
-    background: #ffffff;
+    background: #262626;
   }
 
   .button-quiet {
-    border-color: rgb(244 243 238 / 0.22);
+    border-color: rgb(10 10 10 / 0.24);
     background: transparent;
-    color: var(--color-flash);
+    color: var(--color-ink);
   }
 
   .button-quiet:not(:disabled):hover {
-    border-color: rgb(244 243 238 / 0.5);
+    border-color: rgb(10 10 10 / 0.65);
   }
 
   .button-danger {
@@ -123,8 +131,8 @@
     display: inline-block;
     padding: 0.2rem 0.55rem;
     border-radius: 999px;
-    background: rgb(214 205 176 / 0.16);
-    color: var(--color-sand);
+    background: rgb(10 10 10 / 0.08);
+    color: var(--color-ink-soft);
     font-size: 0.75rem;
     font-weight: 500;
   }

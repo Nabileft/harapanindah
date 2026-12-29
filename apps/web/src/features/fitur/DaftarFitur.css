@@ -25,6 +25,8 @@
 /* Judul-judul fitur. Kolom gambar pratinjau diukur dari sini, jadi sejajar judul pertama. */
 .fitur-daftar {
   position: relative;
+  padding-top: clamp(1.25rem, 2.5vw, 2rem);
+  border-top: 1px solid var(--color-ink);
 }
 
 /* Kolom kanan setinggi daftar. Gambarnya sejajar judul pertama, dan saat ada fitur yang terbuka
@@ -98,7 +100,7 @@
   padding: 0 0 calc(var(--judul) * 0.08);
   border: 0;
   background: none;
-  color: var(--color-flash);
+  color: var(--color-ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -127,7 +129,7 @@
 
 /* Seperti A24: judul yang sedang di-hover memudar. */
 .fitur-item[data-disorot='true'] .fitur-toggle {
-  color: color-mix(in srgb, var(--color-flash) 42%, var(--color-night));
+  color: rgb(10 10 10 / 0.36);
 }
 
 .fitur-toggle:focus-visible {
@@ -146,7 +148,7 @@
   padding-bottom: 0.5rem;
   border: 0;
   background: none;
-  color: var(--color-flash);
+  color: var(--color-ink);
   cursor: pointer;
   opacity: 0;
   transition:
@@ -160,11 +162,11 @@
 }
 
 .fitur-tutup:hover {
-  color: color-mix(in srgb, var(--color-flash) 55%, var(--color-night));
+  color: rgb(10 10 10 / 0.5);
 }
 
 .fitur-tutup:focus-visible {
-  outline: 2px solid var(--color-sand);
+  outline: 2px solid var(--color-ink);
   outline-offset: 4px;
 }
 

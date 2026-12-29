@@ -17,7 +17,7 @@ const color = {
   building: '#142438',
   buildingEdge: '#1a2c42',
   label: '#ece7d6',
-  labelSoft: '#d6cdb0',
+  labelSoft: '#ffffff',
   halo: '#0c1622',
   waterLabel: '#5d7896',
 }

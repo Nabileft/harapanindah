@@ -1,11 +1,19 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type Ref,
+} from 'react'
 import { Langganan } from '../langganan/Langganan'
 import { SampulLangganan } from '../langganan/SampulLangganan'
-import { useLangganan } from '../langganan/useLangganan'
+import type { LanggananStore } from '../langganan/useLangganan'
 import { groupByCity, OTHER_KEY } from '../peta/cities'
 import { muatPeta } from '../peta/muatPeta'
 import { PetaJejak } from '../peta/PetaJejak'
-import { useMemories } from '../peta/useMemories'
+import type { MemoriesStore } from '../peta/useMemories'
 import './DaftarFitur.css'
 
 /*
@@ -76,9 +84,17 @@ function gulirKe(el: HTMLElement) {
   return berhenti
 }
 
-export function DaftarFitur() {
-  const kenangan = useMemories()
-  const langganan = useLangganan()
+export type DaftarFiturHandle = {
+  buka: (id: string) => void
+}
+
+type DaftarFiturProps = {
+  kenangan: MemoriesStore
+  langganan: LanggananStore
+  ref?: Ref<DaftarFiturHandle>
+}
+
+export function DaftarFitur({ kenangan, langganan, ref }: DaftarFiturProps) {
   const [hariIni] = useState(() => new Date())
 
   const jumlahKota = groupByCity(kenangan.memories).filter((f) => f.key !== OTHER_KEY).length
@@ -137,6 +153,18 @@ export function DaftarFitur() {
     const judul = document.getElementById(`fitur-${id}`)
     if (judul) hentikanGulir.current = gulirKe(judul)
   }
+
+  function buka(id: string) {
+    if (terbuka !== id) {
+      toggle(id)
+      return
+    }
+    hentikanGulir.current()
+    const judul = document.getElementById(`fitur-${id}`)
+    if (judul) hentikanGulir.current = gulirKe(judul)
+  }
+
+  useImperativeHandle(ref, () => ({ buka }))
 
   // Simpan fitur yang terbuka di alamat (#jejak-kita), supaya bisa dibagikan dan tetap terbuka saat refresh.
   useEffect(() => {

@@ -26,7 +26,7 @@
   max-width: 36rem;
   font-size: clamp(0.95rem, 1.2vw, 1.0625rem);
   line-height: 1.55;
-  color: var(--color-sand);
+  color: var(--color-ink-soft);
   text-wrap: pretty;
 }
 
@@ -39,6 +39,36 @@
   overflow: hidden;
   border-radius: 18px;
   background: #101d2c;
+}
+
+/* Tombol, chip, dan fokus tetap terang di atas panggung peta dan lightbox gelap. */
+.peta-stage .button-primary {
+  background: var(--color-flash);
+  color: var(--color-deep);
+}
+
+.peta-stage .button-primary:not(:disabled):hover {
+  background: #ffffff;
+}
+
+.peta-stage .button-quiet {
+  border-color: rgb(244 243 238 / 0.28);
+  color: var(--color-flash);
+}
+
+.peta-stage .button-quiet:not(:disabled):hover {
+  border-color: rgb(244 243 238 / 0.6);
+}
+
+.peta-stage .chip {
+  background: rgb(255 255 255 / 0.16);
+  color: var(--color-sand);
+}
+
+.peta-stage .button:focus-visible,
+.peta-stage .icon-button:focus-visible,
+.lightbox .icon-button:focus-visible {
+  outline-color: var(--color-sand);
 }
 
 /* Garis tepi + bayangan sudut, di atas peta tapi tidak menghalangi klik. */
@@ -211,7 +241,7 @@
 .peta-stage .maplibregl-ctrl.maplibregl-ctrl-attrib,
 .peta-stage .maplibregl-ctrl-attrib.maplibregl-compact {
   background: rgb(4 13 28 / 0.75);
-  color: rgb(214 205 176 / 0.8);
+  color: rgb(255 255 255 / 0.8);
   font-size: 11px;
 }
 
@@ -407,10 +437,10 @@
 
 @keyframes pin-pulse {
   from {
-    box-shadow: 0 0 0 0 rgb(214 205 176 / 0.7);
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0.7);
   }
   to {
-    box-shadow: 0 0 0 16px rgb(214 205 176 / 0);
+    box-shadow: 0 0 0 16px rgb(255 255 255 / 0);
   }
 }
 
@@ -655,9 +685,9 @@
   align-items: flex-start;
   gap: 0.65rem;
   padding: 1rem;
-  border: 1.5px dashed rgb(214 205 176 / 0.3);
+  border: 1.5px dashed rgb(255 255 255 / 0.3);
   border-radius: 12px;
-  background: rgb(214 205 176 / 0.04);
+  background: rgb(255 255 255 / 0.04);
   transition:
     border-color 0.2s,
     background-color 0.2s;
@@ -665,7 +695,7 @@
 
 .dropzone[data-dragging] {
   border-color: var(--color-sand);
-  background: rgb(214 205 176 / 0.1);
+  background: rgb(255 255 255 / 0.1);
 }
 
 .form-photos {
@@ -717,7 +747,7 @@
   width: 100%;
   height: 100%;
   padding: 0;
-  border: 1.5px dashed rgb(214 205 176 / 0.35);
+  border: 1.5px dashed rgb(255 255 255 / 0.35);
   border-radius: 6px;
   background: none;
   color: var(--color-sand);
@@ -793,7 +823,7 @@
 
 .field input::placeholder,
 .field textarea::placeholder {
-  color: rgb(214 205 176 / 0.45);
+  color: rgb(255 255 255 / 0.45);
 }
 
 .field input:focus,
@@ -819,7 +849,7 @@
 
 .form-note {
   margin: 0;
-  color: rgb(214 205 176 / 0.6);
+  color: rgb(255 255 255 / 0.6);
   font-size: 0.75rem;
   line-height: 1.5;
 }
@@ -842,7 +872,7 @@
 
 .peta-below-title {
   margin: 0;
-  color: var(--color-flash);
+  color: var(--color-ink);
   font-size: 1.25rem;
   font-weight: 500;
 }
@@ -855,7 +885,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-flash);
+  color: var(--color-ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -876,7 +906,7 @@
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 8px;
-  background: #16243a;
+  background: var(--color-surface);
 }
 
 .folder-cover img {
@@ -892,7 +922,7 @@
 }
 
 .folder-card:focus-visible .folder-cover {
-  outline: 2px solid var(--color-sand);
+  outline: 2px solid var(--color-ink);
   outline-offset: 3px;
 }
 
@@ -906,14 +936,14 @@
 }
 
 .folder-count {
-  color: var(--muted);
+  color: var(--color-ink-muted);
   font-size: 0.9375rem;
   line-height: 1.35;
 }
 
 .folder-meta {
   margin: 0;
-  color: var(--muted);
+  color: var(--color-ink-muted);
   font-size: 0.8125rem;
 }
 
@@ -949,7 +979,7 @@
   list-style: none;
   scroll-snap-type: x proximity;
   scrollbar-width: thin;
-  scrollbar-color: rgb(244 243 238 / 0.2) transparent;
+  scrollbar-color: rgb(10 10 10 / 0.2) transparent;
 }
 
 .peta-strip > li {
@@ -965,7 +995,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-flash);
+  color: var(--color-ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -983,7 +1013,7 @@
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 10px;
-  background: #13202f;
+  background: var(--color-surface);
 }
 
 .strip-photo img {
@@ -999,7 +1029,7 @@
 }
 
 .strip-card[aria-pressed='true'] .strip-photo {
-  outline: 2px solid var(--color-sand);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
 
@@ -1008,7 +1038,7 @@
 }
 
 .strip-card:focus-visible .strip-photo {
-  outline: 2px solid var(--color-sand);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
 
@@ -1019,7 +1049,7 @@
 }
 
 .strip-date {
-  color: var(--muted);
+  color: var(--color-ink-muted);
   font-size: 0.8125rem;
 }
 
@@ -1030,6 +1060,7 @@
   padding: 0.2rem 0.5rem;
   border-radius: 999px;
   background: rgb(4 13 28 / 0.78);
+  color: var(--color-flash);
   font-size: 0.75rem;
   font-weight: 500;
 }
@@ -1039,6 +1070,7 @@
   top: 8px;
   left: 8px;
   background: rgb(4 13 28 / 0.78);
+  color: var(--color-flash);
 }
 
 /* ---------- Foto layar penuh ---------- */
