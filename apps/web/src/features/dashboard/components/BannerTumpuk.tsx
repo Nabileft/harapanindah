@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { rupiah, tanggalPendek } from '../../langganan/format'
-import { keadaan, porsi, urutkan } from '../../langganan/periode'
+import { urutkan } from '../../langganan/periode'
 import type { LanggananStore } from '../../langganan/useLangganan'
-import { groupByCity, OTHER_KEY } from '../../peta/cities'
 import { muatPeta } from '../../peta/muatPeta'
 import type { MemoriesStore } from '../../peta/useMemories'
 import { HeroHeader } from './HeroHeader'
@@ -15,13 +13,6 @@ type BannerTumpukProps = {
   onPilihFitur: (id: string) => void
 }
 
-/**
- * Tumpukan banner ala beranda A24:
- * 1. Banner awal foto HARAPAN INDAH (tetap paling atas, menempel saat digulir).
- * 2. Banner besar "Jejak Kita" yang meluncur naik menutupi banner awal.
- * 3. Banner besar "Langganan" yang meluncur naik menutupi "Jejak Kita", lalu ikut naik ke daftar fitur.
- * Klik salah satu banner fitur untuk langsung membuka dan menggulir ke fiturnya di bawah.
- */
 /** Judul besar selebar banner ala a24films.com (diukur dalam satuan em supaya pas tepi ke tepi). */
 function JudulBanner({ teks }: { teks: string }) {
   const spanRef = useRef<HTMLSpanElement>(null)
@@ -64,24 +55,20 @@ function JudulBanner({ teks }: { teks: string }) {
   )
 }
 
+/**
+ * Tumpukan banner ala beranda A24:
+ * 1. Banner awal foto HARAPAN INDAH (tetap paling atas, menempel saat digulir).
+ * 2. Banner besar "Jejak Kita" yang meluncur naik menutupi banner awal.
+ * 3. Banner besar "Langganan" yang meluncur naik menutupi "Jejak Kita", lalu ikut naik ke daftar fitur.
+ * Klik salah satu banner fitur untuk langsung membuka dan menggulir ke fiturnya di bawah.
+ */
 export function BannerTumpuk({ kenangan, langganan, onPilihFitur }: BannerTumpukProps) {
   const [hariIni] = useState(() => new Date())
   const slideJejakRef = useRef<HTMLElement>(null)
   const slideLanggananRef = useRef<HTMLElement>(null)
 
-  const jumlahKota = groupByCity(kenangan.memories).filter((f) => f.key !== OTHER_KEY).length
-  const terbaru = kenangan.memories[0]
   const sampul = kenangan.memories.find((m) => m.foto.length > 0)?.foto[0]
-
   const utama = urutkan(langganan.items, hariIni)[0]
-  const keadaanUtama = utama ? keadaan(utama, hariIni) : null
-  const perOrang = utama ? porsi(utama).perOrang : 0
-  const statusUtama =
-    utama && keadaanUtama
-      ? keadaanUtama.lunasSemua
-        ? `Lunas sampai ${tanggalPendek(keadaanUtama.periode.berikutnya)}`
-        : `${keadaanUtama.sudahBayar}/${keadaanUtama.penagihan.length} sudah bayar · jatuh tempo ${tanggalPendek(keadaanUtama.periode.jatuhTempo)}`
-      : null
 
   // Parallax halus ala A24: media bergeser pelan saat banner naik masuk layar, tanpa re-render React.
   useEffect(() => {
@@ -135,18 +122,7 @@ export function BannerTumpuk({ kenangan, langganan, onPilihFitur }: BannerTumpuk
             <div className="banner-media-skala">
               {sampul && <img className="banner-foto" src={sampul.src} alt="" />}
             </div>
-            <div className="banner-grid" />
             <div className="banner-vignette" />
-          </div>
-
-          <div className="banner-atas">
-            <span className="banner-indeks">01 · {jumlahKota} kota</span>
-            {terbaru && (
-              <span className="banner-samping">
-                {terbaru.kota ? `${terbaru.kota} — ` : ''}
-                {terbaru.judul}
-              </span>
-            )}
           </div>
 
           <div className="banner-konten">
@@ -169,24 +145,14 @@ export function BannerTumpuk({ kenangan, langganan, onPilihFitur }: BannerTumpuk
         <button
           type="button"
           className="banner-tombol banner-tombol--langganan"
-          style={{ '--warna': utama?.warna ?? '#ffffff' } as CSSProperties}
+          style={{ '--warna': utama?.warna ?? '#fa243c' } as CSSProperties}
           onClick={() => onPilihFitur('langganan')}
         >
           <div className="banner-media" aria-hidden="true">
             <div className="banner-media-skala">
               <div className="banner-poster" />
             </div>
-            <div className="banner-grid" />
             <div className="banner-vignette" />
-          </div>
-
-          <div className="banner-atas">
-            <span className="banner-indeks">02 · {langganan.items.length} layanan</span>
-            <span className="banner-samping">
-              {utama
-                ? `${utama.layanan} · ${rupiah(perOrang)}/orang${statusUtama ? ` · ${statusUtama}` : ''}`
-                : 'Patungan bareng'}
-            </span>
           </div>
 
           <div className="banner-konten">

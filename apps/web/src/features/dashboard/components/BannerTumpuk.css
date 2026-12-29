@@ -1,13 +1,14 @@
 /*
   Tumpukan banner bergaya beranda A24:
-  tiap banner menempel (sticky) dan banner berikutnya meluncur naik menutupinya,
-  dengan bingkai tipis di tepi serta parallax halus pada gambar latar.
+  tiap banner memenuhi layar dan menempel (sticky), lalu banner berikutnya meluncur naik
+  menutupinya dengan bingkai putih tipis di tepi serta parallax halus pada gambar latar.
   PENTING: jangan beri overflow: hidden pada .tumpuk agar position: sticky tetap jalan.
 */
 
 .tumpuk {
-  --bingkai: clamp(4px, 0.5vw, 8px);
-  --intip: clamp(1.25rem, 3.5vh, 2.25rem);
+  --bingkai: clamp(4px, 0.45vw, 6px);
+  --intip: clamp(1rem, 2.5vh, 2rem);
+  --intip: clamp(1rem, 2.5svh, 2rem);
   --font-banner: 'Inter', 'Helvetica Neue', Arial, sans-serif;
 
   position: relative;
@@ -20,8 +21,8 @@
 .tumpuk-slide {
   position: relative;
   z-index: var(--z, 1);
-  height: min(calc(100vh - var(--intip)), max(28rem, 108vw));
-  height: min(calc(100svh - var(--intip)), max(28rem, 108vw));
+  height: calc(100vh - var(--intip));
+  height: calc(100svh - var(--intip));
   padding: var(--bingkai) var(--bingkai) 0;
   background: var(--color-bg);
 }
@@ -31,16 +32,11 @@
   top: 0;
 }
 
-.tumpuk-slide--awal {
-  height: min(calc(100vh - var(--intip)), max(24rem, 100vw));
-  height: min(calc(100svh - var(--intip)), max(24rem, 100vw));
-}
-
 .tumpuk-slide--akhir {
   padding-bottom: var(--bingkai);
 }
 
-/* Header foto memenuhi slide pertama dengan tinggi dari .tumpuk-slide--awal. */
+/* Header foto memenuhi slide pertama dengan tinggi dari .tumpuk-slide. */
 .tumpuk .tumpuk-slide--awal .hero[data-layout='fullscreen'] {
   height: 100%;
 }
@@ -51,10 +47,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   width: 100%;
   height: 100%;
-  padding: clamp(1rem, 2.2vw, 1.75rem) clamp(0.75rem, 1.65vw, 1.5rem) clamp(1.25rem, 2.6vw, 2.4rem);
+  padding: clamp(1rem, 2.2vw, 1.75rem) clamp(0.65rem, 1.65vw, 1.5rem) clamp(1.4rem, 2.8vw, 2.5rem);
   border: 0;
   background: var(--color-deep);
   color: var(--color-flash);
@@ -97,79 +93,26 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 72%;
-  filter: saturate(0.85) contrast(1.06) brightness(0.76);
+  object-position: center 80%;
 }
 
 .banner-poster {
   width: 100%;
   height: 100%;
   background:
-    radial-gradient(
-      90% 80% at 78% 18%,
-      color-mix(in srgb, var(--warna, var(--color-sand)) 48%, transparent),
-      transparent 68%
-    ),
-    radial-gradient(
-      70% 70% at 14% 88%,
-      color-mix(in srgb, var(--warna, var(--color-sand)) 26%, transparent),
-      transparent 72%
-    ),
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--warna, var(--color-sand)) 18%, var(--color-deep)) 0%,
-      var(--color-deep) 52%,
-      color-mix(in srgb, var(--warna, var(--color-sand)) 12%, var(--color-night)) 100%
-    );
-}
-
-.banner-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    repeating-linear-gradient(to right, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 7.5rem),
-    repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 7.5rem);
-  mask-image: radial-gradient(ellipse at center, #000 35%, transparent 92%);
+    radial-gradient(75% 85% at 15% 10%, color-mix(in srgb, var(--warna, #fa243c) 58%, #ffd1dc) 0%, transparent 72%),
+    radial-gradient(70% 75% at 90% 22%, color-mix(in srgb, var(--warna, #fa243c) 62%, #6d28d9) 0%, transparent 70%),
+    radial-gradient(90% 90% at 75% 105%, color-mix(in srgb, var(--warna, #fa243c) 45%, #12030a) 0%, transparent 70%),
+    color-mix(in srgb, var(--warna, #fa243c) 76%, #1f050e);
 }
 
 .banner-vignette {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgb(4 13 28 / 0.9) 0%,
-    rgb(4 13 28 / 0.32) 48%,
-    rgb(4 13 28 / 0.56) 100%
-  );
+  background: linear-gradient(to top, rgb(4 13 28 / 0.78) 0%, rgb(4 13 28 / 0.16) 42%, transparent 100%);
 }
 
 /* ---------- Tipografi Banner ---------- */
-
-.banner-atas {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  font-size: clamp(0.75rem, 1vw, 0.875rem);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-sand);
-}
-
-.banner-indeks {
-  flex: none;
-  white-space: nowrap;
-}
-
-.banner-samping {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 .banner-konten {
   position: relative;
@@ -233,6 +176,12 @@
 
 .banner-judul span {
   display: inline-block;
+}
+
+@media (max-width: 640px) {
+  .banner-tombol {
+    padding-bottom: clamp(2rem, 5svh, 3rem);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

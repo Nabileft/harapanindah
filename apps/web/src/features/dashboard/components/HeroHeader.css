@@ -67,6 +67,14 @@
   top: max(100cqh - var(--photo-h), var(--space-top) - var(--title-top));
 }
 
+@media (max-aspect-ratio: 3/4) {
+  .hero[data-layout='fullscreen'] .hero-frame {
+    --w: 114cqw;
+    --photo-h: calc(114cqw * 4 / 3);
+    --title-size: min(114cqw * 0.84 / var(--title-em), 114cqw * 0.2);
+  }
+}
+
 /* Tepi atas foto memudar ke warna langit (hanya kelihatan di HP). */
 .hero[data-layout='fullscreen'] .hero-fade {
   mask-image: linear-gradient(to bottom, transparent, #000 12%);
