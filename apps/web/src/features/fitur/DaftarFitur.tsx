@@ -14,6 +14,9 @@ import { groupByCity, OTHER_KEY } from '../peta/cities'
 import { muatPeta } from '../peta/muatPeta'
 import { PetaJejak } from '../peta/PetaJejak'
 import type { MemoriesStore } from '../peta/useMemories'
+import { Rab } from '../rab/Rab'
+import { SampulRab } from '../rab/SampulRab'
+import type { RabStore } from '../rab/useRab'
 import { SampulThread } from '../thread/SampulThread'
 import { Thread } from '../thread/Thread'
 import type { ThreadStore } from '../thread/useThread'
@@ -94,11 +97,12 @@ export type DaftarFiturHandle = {
 type DaftarFiturProps = {
   kenangan: MemoriesStore
   langganan: LanggananStore
+  rab: RabStore
   thread: ThreadStore
   ref?: Ref<DaftarFiturHandle>
 }
 
-export function DaftarFitur({ kenangan, langganan, thread, ref }: DaftarFiturProps) {
+export function DaftarFitur({ kenangan, langganan, rab, thread, ref }: DaftarFiturProps) {
   const [hariIni] = useState(() => new Date())
 
   const jumlahKota = groupByCity(kenangan.memories).filter((f) => f.key !== OTHER_KEY).length
@@ -119,6 +123,13 @@ export function DaftarFitur({ kenangan, langganan, thread, ref }: DaftarFiturPro
       label: `${langganan.items.length} layanan`,
       pratinjau: <SampulLangganan items={langganan.items} hariIni={hariIni} />,
       isi: () => <Langganan store={langganan} />,
+    },
+    {
+      id: 'dana-talang',
+      judul: 'Dana Talang',
+      label: `${rab.acara.length} acara`,
+      pratinjau: <SampulRab acara={rab.acara} />,
+      isi: () => <Rab store={rab} />,
     },
     {
       id: 'thread',

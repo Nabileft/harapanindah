@@ -1,5 +1,6 @@
 import { createContext, createElement, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import {
+  adalahAkun,
   hapusSesi,
   muatDaftarAkun,
   muatSesi,
@@ -9,6 +10,7 @@ import {
   type Akun,
 } from './storage'
 
+export { adalahAkun }
 export type { Akun }
 
 type HasilAuth = { ok: true } | { ok: false; pesan: string }

@@ -23,6 +23,17 @@ export function normalisasiUsername(nilai: string): string {
     .slice(0, 24)
 }
 
+/** Mengecek apakah nama anggota atau username milik akun yang sedang login. */
+export function adalahAkun(akun: Akun | null, namaAtauUsername?: string | null): boolean {
+  if (!akun || !namaAtauUsername) return false
+  const bersih = namaAtauUsername.trim()
+  if (!bersih) return false
+  return (
+    normalisasiUsername(bersih) === akun.username ||
+    bersih.toLowerCase() === akun.nama.trim().toLowerCase()
+  )
+}
+
 export function muatSesi(): Akun | null {
   try {
     const raw = window.localStorage.getItem(KUNCI_SESI)

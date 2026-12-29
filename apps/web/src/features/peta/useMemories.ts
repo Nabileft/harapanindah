@@ -13,6 +13,7 @@ export type NewMemory = {
   kota?: string
   spot: Spot
   photos: PreparedPhoto[]
+  dibuatOleh?: { username: string; nama: string }
 }
 
 const newId = () =>
@@ -39,6 +40,7 @@ function fromStored(stored: StoredMemory, urls: Map<string, string[]>): Memory {
     foto: stored.foto.map((f) => ({ src: url(f.full), thumb: url(f.thumb), width: f.width, height: f.height })),
     asal: 'lokal',
     dibuat: stored.dibuat,
+    dibuatOleh: stored.dibuatOleh,
   }
   urls.set(stored.id, created)
   return memory
@@ -104,6 +106,7 @@ export function useMemories() {
       lng: input.spot.lng,
       foto: input.photos.map((p) => ({ full: p.full, thumb: p.thumb, width: p.width, height: p.height })),
       dibuat: Date.now(),
+      dibuatOleh: input.dibuatOleh,
     }
     await saveStoredMemory(stored)
     const memory = fromStored(stored, urls.current)

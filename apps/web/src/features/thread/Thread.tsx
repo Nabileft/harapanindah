@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
@@ -8,8 +7,8 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from 'react'
+import { PanelAuth } from '../akun/PanelAuth'
 import { usePengguna } from '../akun/usePengguna'
-import { circle } from '../dashboard/data/circle'
 import { rupiah } from '../langganan/format'
 import type { MemoriesStore } from '../peta/useMemories'
 import { MAKS_MEDIA_KIRIMAN, siapkanMedia, type MediaSiap } from './mediaStorage'
@@ -18,7 +17,6 @@ import type { MediaUrlEntry, ThreadStore } from './useThread'
 import './Thread.css'
 
 type Filter = 'semua' | 'obrolan' | 'aktivitas'
-type ModeAuth = 'masuk' | 'daftar'
 type FotoBesar = { src: string; nama: string }
 
 const MAKS_KARAKTER = 280
@@ -125,7 +123,11 @@ export function Thread({
 
       {tampilPanelAuth && (
         <div ref={authRef}>
-          <PanelAuth bisaBatal={Boolean(akun)} onSelesai={() => setGantiAkun(false)} />
+          <PanelAuth
+            judul="Masuk untuk ikut menulis"
+            bisaBatal={Boolean(akun)}
+            onSelesai={() => setGantiAkun(false)}
+          />
         </div>
       )}
 
@@ -229,151 +231,6 @@ export function Thread({
         </div>
       )}
     </div>
-  )
-}
-
-function PanelAuth({ bisaBatal, onSelesai }: { bisaBatal: boolean; onSelesai: () => void }) {
-  const id = useId()
-  const { masukAnggota, masukAkun, daftarAkun } = usePengguna()
-  const [mode, setMode] = useState<ModeAuth>('masuk')
-  const [username, setUsername] = useState('')
-  const [nama, setNama] = useState('')
-  const [sandi, setSandi] = useState('')
-  const [error, setError] = useState<string | null>(null)
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    setError(null)
-    const hasil =
-      mode === 'masuk' ? masukAkun({ username, sandi }) : daftarAkun({ username, nama, sandi })
-    if (!hasil.ok) {
-      setError(hasil.pesan)
-      return
-    }
-    setUsername('')
-    setNama('')
-    setSandi('')
-    onSelesai()
-  }
-
-  return (
-    <section className="th-auth" aria-labelledby={`${id}-judul`}>
-      <div className="th-auth-head">
-        <div>
-          <h3 id={`${id}-judul`} className="th-auth-title">
-            Masuk untuk ikut menulis
-          </h3>
-          <p className="th-auth-sub">Pilih namamu langsung atau pakai akun sendiri.</p>
-        </div>
-        {bisaBatal && (
-          <button type="button" className="text-button" onClick={onSelesai}>
-            Batal
-          </button>
-        )}
-      </div>
-
-      <div className="th-quick">
-        <p className="th-label">Masuk cepat sebagai anggota</p>
-        <ul className="th-quick-list">
-          {circle.members.map((anggota) => (
-            <li key={anggota.name}>
-              <button
-                type="button"
-                className="th-quick-btn"
-                onClick={() => {
-                  masukAnggota(anggota.name)
-                  onSelesai()
-                }}
-              >
-                <span className="th-avatar th-avatar-mini" aria-hidden="true">
-                  {inisial(anggota.name)}
-                </span>
-                {anggota.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="th-divider" aria-hidden="true">
-        <span>atau pakai akun sendiri</span>
-      </div>
-
-      <div className="th-auth-modes" role="tablist" aria-label="Pilih masuk atau daftar">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'masuk'}
-          className="th-mode-btn"
-          data-aktif={mode === 'masuk'}
-          onClick={() => {
-            setMode('masuk')
-            setError(null)
-          }}
-        >
-          Masuk
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'daftar'}
-          className="th-mode-btn"
-          data-aktif={mode === 'daftar'}
-          onClick={() => {
-            setMode('daftar')
-            setError(null)
-          }}
-        >
-          Daftar akun
-        </button>
-      </div>
-
-      <form className="th-auth-form" onSubmit={submit}>
-        <label className="th-field" htmlFor={`${id}-user`}>
-          <span>Username</span>
-          <input
-            id={`${id}-user`}
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="misal: nabil_hi"
-            autoComplete="username"
-          />
-        </label>
-
-        {mode === 'daftar' && (
-          <label className="th-field" htmlFor={`${id}-nama`}>
-            <span>Nama tampilan</span>
-            <input
-              id={`${id}-nama`}
-              value={nama}
-              onChange={(e) => setNama(e.target.value)}
-              placeholder="misal: Nabil"
-              autoComplete="name"
-            />
-          </label>
-        )}
-
-        <label className="th-field" htmlFor={`${id}-sandi`}>
-          <span>Kata sandi</span>
-          <input
-            id={`${id}-sandi`}
-            type="password"
-            value={sandi}
-            onChange={(e) => setSandi(e.target.value)}
-            placeholder="Minimal 4 karakter"
-            autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'}
-          />
-        </label>
-
-        {error && <p className="th-error">{error}</p>}
-
-        <div className="th-auth-actions">
-          <button type="submit" className="button button-primary button-small">
-            {mode === 'masuk' ? 'Masuk akun' : 'Daftar & masuk'}
-          </button>
-        </div>
-      </form>
-    </section>
   )
 }
 
@@ -641,6 +498,7 @@ function KartuKiriman({
               Langganan
             </span>
           )}
+          {post.aktivitas?.jenis === 'rab' && <span className="chip">Dana Talang</span>}
           {post.contoh && <span className="chip">Contoh</span>}
         </header>
 
@@ -704,6 +562,21 @@ function KartuKiriman({
             </div>
             <button type="button" className="th-link-btn" onClick={() => onBukaFitur('langganan')}>
               Lihat langganan →
+            </button>
+          </div>
+        )}
+
+        {post.aktivitas?.jenis === 'rab' && (
+          <div className="th-receipt">
+            <div className="th-receipt-info">
+              <strong>Dana Talang · {post.aktivitas.acara}</strong>
+              <span>·</span>
+              <span>{rupiah(post.aktivitas.perOrang)}</span>
+              <span>·</span>
+              <span>ke {post.aktivitas.penerima}</span>
+            </div>
+            <button type="button" className="th-link-btn" onClick={() => onBukaFitur('dana-talang')}>
+              Lihat Dana Talang →
             </button>
           </div>
         )}

@@ -25,6 +25,8 @@ export type Memory = {
   asal: 'contoh' | 'lokal'
   /** Waktu dibuat (ms), untuk mengurutkan kenangan yang tanggalnya sama. */
   dibuat: number
+  /** Akun yang mengunggah kenangan ini; hanya pengunggah yang bisa menghapus. */
+  dibuatOleh?: { username: string; nama: string }
 }
 
 /** Titik di peta. */

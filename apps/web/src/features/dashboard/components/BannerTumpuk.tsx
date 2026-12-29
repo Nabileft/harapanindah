@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import jejakKitaFoto from '../../../assets/banners/jejak-kita.jpg'
 import { muatPeta } from '../../peta/muatPeta'
 import { HeroHeader } from './HeroHeader'
+import { SampulDanaTalang } from './SampulDanaTalang'
+import { SampulThread } from './SampulThread'
 import { Sapaan } from './Sapaan'
 import './BannerTumpuk.css'
 
@@ -56,7 +58,8 @@ function JudulBanner({ teks }: { teks: string }) {
  * 1. Banner awal foto Harapan Indah (menempel saat digulir, sedikit mundur + meredup saat tertutup).
  * 2. Banner besar "Jejak Kita" yang meluncur naik menutupi banner awal dengan parallax 0.25×.
  * 3. Banner besar "Langganan" yang meluncur naik menutupi "Jejak Kita".
- * 4. Banner besar "Thread" yang meluncur naik, lalu bingkai sampingnya menyempit masuk ke daftar fitur.
+ * 4. Banner besar "RAB" yang meluncur naik menutupi "Langganan".
+ * 5. Banner besar "Thread" yang meluncur naik, lalu bingkai sampingnya menyempit masuk ke daftar fitur.
  * Di browser yang mendukung CSS `animation-timeline: view()`, animasi berjalan 100% di GPU tanpa JS scroll;
  * selain itu memakai fallback ringan berbasis requestAnimationFrame.
  */
@@ -65,6 +68,7 @@ export function BannerTumpuk({ onPilihFitur }: BannerTumpukProps) {
   const slideAwalRef = useRef<HTMLDivElement>(null)
   const slideJejakRef = useRef<HTMLElement>(null)
   const slideLanggananRef = useRef<HTMLElement>(null)
+  const slideRabRef = useRef<HTMLElement>(null)
   const slideThreadRef = useRef<HTMLElement>(null)
 
   // Fallback JS hanya aktif bila browser belum mendukung `animation-timeline: view()`.
@@ -77,6 +81,7 @@ export function BannerTumpuk({ onPilihFitur }: BannerTumpukProps) {
       slideAwalRef.current,
       slideJejakRef.current,
       slideLanggananRef.current,
+      slideRabRef.current,
       slideThreadRef.current,
     ].filter((el): el is HTMLElement => el !== null)
     if (!tumpuk || slides.length === 0) return
@@ -205,9 +210,40 @@ export function BannerTumpuk({ onPilihFitur }: BannerTumpukProps) {
       </article>
 
       <article
+        ref={slideRabRef}
+        className="tumpuk-slide tumpuk-slide--lengket tumpuk-slide--rab"
+        style={{ '--z': 4 } as CSSProperties}
+      >
+        <button
+          type="button"
+          className="banner-tombol banner-tombol--rab"
+          onClick={() => onPilihFitur('dana-talang')}
+        >
+          <div className="banner-media" aria-hidden="true">
+            <div className="banner-media-skala">
+              <SampulDanaTalang />
+            </div>
+            <div className="banner-vignette" />
+          </div>
+
+          <div className="banner-konten">
+            <span className="banner-cta">
+              Buka Dana Talang{' '}
+              <span className="banner-panah" aria-hidden="true">
+                →
+              </span>
+            </span>
+            <JudulBanner teks="Dana Talang" />
+          </div>
+
+          <div className="tumpuk-gelap" aria-hidden="true" />
+        </button>
+      </article>
+
+      <article
         ref={slideThreadRef}
         className="tumpuk-slide tumpuk-slide--akhir tumpuk-slide--thread"
-        style={{ '--z': 4 } as CSSProperties}
+        style={{ '--z': 5 } as CSSProperties}
       >
         <button
           type="button"
@@ -216,26 +252,7 @@ export function BannerTumpuk({ onPilihFitur }: BannerTumpukProps) {
         >
           <div className="banner-media" aria-hidden="true">
             <div className="banner-media-skala">
-              <div className="banner-th">
-                <div className="banner-th-glow" />
-                <svg className="banner-th-art" viewBox="0 0 800 520" fill="none">
-                  <path
-                    d="M210 70v380"
-                    stroke="rgba(255,255,255,0.14)"
-                    strokeWidth="2"
-                  />
-                  <circle cx="210" cy="140" r="24" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.4)" strokeWidth="2" />
-                  <rect x="260" y="122" width="290" height="16" rx="8" fill="rgba(255,255,255,0.68)" />
-                  <rect x="260" y="152" width="200" height="12" rx="6" fill="rgba(255,255,255,0.28)" />
-
-                  <circle cx="210" cy="255" r="20" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.32)" strokeWidth="2" />
-                  <rect x="260" y="240" width="240" height="14" rx="7" fill="rgba(255,255,255,0.52)" />
-                  <rect x="260" y="266" width="150" height="12" rx="6" fill="rgba(255,255,255,0.22)" />
-
-                  <circle cx="210" cy="360" r="16" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.24)" strokeWidth="2" />
-                  <rect x="260" y="349" width="180" height="12" rx="6" fill="rgba(255,255,255,0.36)" />
-                </svg>
-              </div>
+              <SampulThread />
             </div>
             <div className="banner-vignette" />
           </div>

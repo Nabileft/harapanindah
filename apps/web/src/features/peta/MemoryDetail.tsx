@@ -5,12 +5,13 @@ import type { Memory } from './types'
 
 type Props = {
   memory: Memory
+  bisaHapus: boolean
   onClose: () => void
   onOpenPhoto: (index: number) => void
   onDelete: () => Promise<void>
 }
 
-export function MemoryDetail({ memory, onClose, onOpenPhoto, onDelete }: Props) {
+export function MemoryDetail({ memory, bisaHapus, onClose, onOpenPhoto, onDelete }: Props) {
   const [index, setIndex] = useState(0)
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -59,6 +60,7 @@ export function MemoryDetail({ memory, onClose, onOpenPhoto, onDelete }: Props) 
           {memory.judul}
         </h3>
         <p className="detail-date">{placeAndDate(memory)}</p>
+        {memory.dibuatOleh && <p className="detail-date">Diunggah oleh {memory.dibuatOleh.nama}</p>}
         {memory.cerita && <p className="detail-story">{memory.cerita}</p>}
         <a
           className="text-link"
@@ -70,6 +72,7 @@ export function MemoryDetail({ memory, onClose, onOpenPhoto, onDelete }: Props) 
         </a>
 
         {memory.asal === 'lokal' &&
+          bisaHapus &&
           (confirming ? (
             <div className="confirm">
               <p>Hapus kenangan ini? Fotonya ikut terhapus dari browser ini.</p>

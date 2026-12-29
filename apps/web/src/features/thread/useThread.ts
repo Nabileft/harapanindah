@@ -285,6 +285,70 @@ export function useThread() {
     [ubah],
   )
 
+  const catatBayarRab = useCallback(
+    (input: {
+      acaraId: string
+      itemId: string
+      acara: string
+      judul: string
+      perOrang: number
+      penerima: string
+      pembayar: string
+    }) => {
+      const baru: Kiriman = {
+        id: idBaru(),
+        penulis: {
+          username: normalisasiUsername(input.pembayar) || 'anggota',
+          nama: input.pembayar,
+        },
+        isi: `Sudah ganti patungan "${input.judul}" (${input.acara}) sebesar ${rupiah(input.perOrang)} ke ${input.penerima}.`,
+        dibuat: Date.now(),
+        disukaiOleh: [],
+        balasan: [],
+        aktivitas: {
+          jenis: 'rab',
+          acaraId: input.acaraId,
+          itemId: input.itemId,
+          acara: input.acara,
+          judul: input.judul,
+          perOrang: input.perOrang,
+          penerima: input.penerima,
+          pembayar: input.pembayar,
+        },
+      }
+      ubah((list) => [
+        baru,
+        ...list.filter(
+          (post) =>
+            !(
+              post.aktivitas?.jenis === 'rab' &&
+              post.aktivitas.acaraId === input.acaraId &&
+              post.aktivitas.itemId === input.itemId &&
+              post.aktivitas.pembayar === input.pembayar
+            ),
+        ),
+      ])
+    },
+    [ubah],
+  )
+
+  const hapusCatatanBayarRab = useCallback(
+    (acaraId: string, itemId: string, pembayar: string) => {
+      ubah((list) =>
+        list.filter(
+          (post) =>
+            !(
+              post.aktivitas?.jenis === 'rab' &&
+              post.aktivitas.acaraId === acaraId &&
+              post.aktivitas.itemId === itemId &&
+              post.aktivitas.pembayar === pembayar
+            ),
+        ),
+      )
+    },
+    [ubah],
+  )
+
   return {
     posts,
     mediaUrls,
@@ -297,6 +361,8 @@ export function useThread() {
     catatKenangan,
     catatBayar,
     hapusCatatanBayar,
+    catatBayarRab,
+    hapusCatatanBayarRab,
   }
 }
 

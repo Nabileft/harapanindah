@@ -16,6 +16,7 @@ export type StoredMemory = {
   lng: number
   foto: StoredPhoto[]
   dibuat: number
+  dibuatOleh?: { username: string; nama: string }
 }
 
 let database: Promise<IDBDatabase> | null = null

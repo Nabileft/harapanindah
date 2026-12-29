@@ -1,4 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { PanelAuth } from '../akun/PanelAuth'
+import { adalahAkun, usePengguna } from '../akun/usePengguna'
 import { folderKey, folderSummary, groupByCity, OTHER_KEY, type CityFolder } from './cities'
 import { formatTanggal } from './format'
 import { PrevIcon } from './icons'
@@ -22,8 +24,10 @@ type Mode = 'browse' | 'add'
  */
 export function PetaJejak({ store, siap = true }: { store: MemoriesStore; siap?: boolean }) {
   const { memories, loaded, add, remove, storageReady } = store
+  const { akun } = usePengguna()
   const [stageRef, inView] = useInView<HTMLDivElement>()
   const [mode, setMode] = useState<Mode>('browse')
+  const [tampilLogin, setTampilLogin] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [openCity, setOpenCity] = useState<string | null>(null)
   const [draft, setDraft] = useState<DraftSpot | null>(null)
@@ -49,6 +53,11 @@ export function PetaJejak({ store, siap = true }: { store: MemoriesStore; siap?:
   }
 
   const startAdding = () => {
+    if (!akun) {
+      setTampilLogin(true)
+      return
+    }
+    setTampilLogin(false)
     setSelectedId(null)
     setDraft(null)
     setDraftThumb(null)
@@ -68,7 +77,10 @@ export function PetaJejak({ store, siap = true }: { store: MemoriesStore; siap?:
   }
 
   const save = async (input: NewMemory) => {
-    const memory = await add(input)
+    const memory = await add({
+      ...input,
+      dibuatOleh: akun ? { username: akun.username, nama: akun.nama } : undefined,
+    })
     stopAdding()
     // Buka folder kota kenangan baru, supaya kelihatan masuk ke mana.
     setOpenCity(folderKey(memory.kota))
@@ -112,6 +124,17 @@ export function PetaJejak({ store, siap = true }: { store: MemoriesStore; siap?:
         </button>
       </div>
 
+      {!akun && tampilLogin && (
+        <div style={{ marginBottom: '1.25rem' }}>
+          <PanelAuth
+            judul="Masuk untuk menambah kenangan"
+            deskripsi="Kenangan yang kamu unggah akan tercatat atas nama akunmu."
+            bisaBatal
+            onSelesai={() => setTampilLogin(false)}
+          />
+        </div>
+      )}
+
       <div ref={stageRef} className="peta-stage" data-mode={mode} data-panel={panelOpen}>
         {inView && siap ? (
           <Suspense fallback={<MapPlaceholder />}>
@@ -147,6 +170,10 @@ export function PetaJejak({ store, siap = true }: { store: MemoriesStore; siap?:
           <MemoryDetail
             key={selected.id}
             memory={selected}
+            bisaHapus={
+              Boolean(akun) &&
+              (!selected.dibuatOleh || adalahAkun(akun, selected.dibuatOleh.username))
+            }
             onClose={() => setSelectedId(null)}
             onOpenPhoto={(index) => setViewer({ id: selected.id, index })}
             onDelete={async () => {

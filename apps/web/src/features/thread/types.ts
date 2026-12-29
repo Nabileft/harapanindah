@@ -29,6 +29,17 @@ export type AktivitasBayar = {
   pembayar: string
 }
 
+export type AktivitasRab = {
+  jenis: 'rab'
+  acaraId: string
+  itemId: string
+  acara: string
+  judul: string
+  perOrang: number
+  penerima: string
+  pembayar: string
+}
+
 export type MediaMeta = {
   id: string
   jenis: 'foto' | 'video'
@@ -46,6 +57,6 @@ export type Kiriman = {
   disukaiOleh: string[]
   balasan: Balasan[]
   media?: MediaMeta[]
-  aktivitas?: AktivitasKenangan | AktivitasBayar
+  aktivitas?: AktivitasKenangan | AktivitasBayar | AktivitasRab
   contoh?: boolean
 }

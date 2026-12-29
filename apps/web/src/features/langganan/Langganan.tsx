@@ -1,4 +1,6 @@
 import { useId, useMemo, useState, type CSSProperties, type FormEvent } from 'react'
+import { PanelAuth } from '../akun/PanelAuth'
+import { adalahAkun, usePengguna, type Akun } from '../akun/usePengguna'
 import { circle } from '../dashboard/data/circle'
 import { angka, labelSiklus, rupiah, sisaHari, tanggalPendek } from './format'
 import { DAFTAR_LAYANAN, warnaLayanan } from './layanan'
@@ -16,26 +18,66 @@ import type { Langganan as Item, Siklus } from './types'
 import type { LanggananBaru, LanggananStore } from './useLangganan'
 import './Langganan.css'
 
+function inisial(nama: string): string {
+  const huruf = nama.trim().replace(/^[^a-zA-Z0-9]+/, '')
+  return (huruf[0] ?? nama[0] ?? '?').toUpperCase()
+}
+
 export function Langganan({ store }: { store: LanggananStore }) {
   const { items, tambah, hapus, tandaiBayar, tersimpan } = store
+  const { akun } = usePengguna()
   const [hariIni] = useState(() => new Date())
   const [menambah, setMenambah] = useState(false)
+  const [tampilLogin, setTampilLogin] = useState(false)
 
   const urut = useMemo(() => urutkan(items, hariIni), [items, hariIni])
   const total = ringkasan(items, hariIni)
   const sisaTerdekat = total.terdekat ? selisihHari(hariIni, total.terdekat.tanggal) : 0
 
+  const bukaTambah = () => {
+    if (!akun) {
+      setTampilLogin(true)
+      return
+    }
+    setTampilLogin(false)
+    setMenambah(true)
+  }
+
   return (
     <div className="lg">
       <div className="lg-head">
         <p className="lg-lede">
-          Langganan yang kita bayar bareng. <span className="when-hover">Klik</span>
-          <span className="when-touch">Ketuk</span> nama teman untuk menandai dia sudah bayar periode ini.
+          Langganan yang kita bayar bareng. Hanya pemilik akun langganan yang bisa menandai teman sudah bayar atau
+          menghapusnya.
         </p>
-        <button type="button" className="button button-primary" onClick={() => setMenambah(true)} disabled={menambah}>
+        <button
+          type="button"
+          className="button button-primary"
+          onClick={bukaTambah}
+          disabled={menambah && Boolean(akun)}
+        >
           Tambah langganan
         </button>
       </div>
+
+      {!akun && tampilLogin && (
+        <PanelAuth
+          judul="Masuk untuk mengelola Langganan"
+          deskripsi="Akun yang masuk otomatis menjadi pemilik saat menambah langganan baru."
+          bisaBatal
+          onSelesai={() => setTampilLogin(false)}
+        />
+      )}
+
+      {!akun && !tampilLogin && (
+        <p className="lg-lock-banner">
+          Mode lihat saja.{' '}
+          <button type="button" className="text-button" onClick={() => setTampilLogin(true)}>
+            Masuk akun
+          </button>{' '}
+          untuk menambah langganan atau menandai pembayaran.
+        </p>
+      )}
 
       <dl className="lg-stats">
         <div>
@@ -61,8 +103,9 @@ export function Langganan({ store }: { store: LanggananStore }) {
         </div>
       </dl>
 
-      {menambah && (
+      {akun && menambah && (
         <FormLangganan
+          akun={akun}
           hariIni={hariIni}
           onBatal={() => setMenambah(false)}
           onSimpan={(baru) => {
@@ -77,7 +120,14 @@ export function Langganan({ store }: { store: LanggananStore }) {
       ) : (
         <ul className="lg-list">
           {urut.map((item) => (
-            <Baris key={item.id} item={item} hariIni={hariIni} onBayar={tandaiBayar} onHapus={hapus} />
+            <Baris
+              key={item.id}
+              item={item}
+              akun={akun}
+              hariIni={hariIni}
+              onBayar={tandaiBayar}
+              onHapus={hapus}
+            />
           ))}
         </ul>
       )}
@@ -98,11 +148,13 @@ const keadaanTanggal = (selisih: number) => (selisih < 0 ? 'telat' : selisih <= 
 
 function Baris({
   item,
+  akun,
   hariIni,
   onBayar,
   onHapus,
 }: {
   item: Item
+  akun: Akun | null
   hariIni: Date
   onBayar: (id: string, nama: string, kunci: string) => void
   onHapus: (id: string) => void
@@ -115,6 +167,9 @@ function Baris({
   const teksTempo = k.lunasSemua
     ? `Lunas, berikutnya ${tanggalPendek(k.periode.berikutnya)}`
     : `Jatuh tempo ${tanggalPendek(k.periode.jatuhTempo)}, ${sisaHari(selisih)}`
+
+  const bisaKelola = adalahAkun(akun, item.pemilik)
+  const bisaHapus = Boolean(akun) && (bisaKelola || Boolean(item.contoh))
 
   return (
     <li className="lg-row" style={{ '--warna': item.warna } as CSSProperties}>
@@ -159,6 +214,7 @@ function Baris({
                 className="member"
                 data-status={status}
                 aria-pressed={status === 'lunas'}
+                disabled={!bisaKelola}
                 aria-label={`${nama}, ${keterangan}`}
                 onClick={() => onBayar(item.id, nama, k.periode.kunci)}
               >
@@ -176,20 +232,24 @@ function Baris({
             {k.sudahBayar}/{k.penagihan.length} sudah bayar ke {item.pemilik}
           </p>
         )}
-        {konfirmasi ? (
-          <div className="lg-confirm">
-            <span>Hapus {item.layanan}?</span>
-            <button type="button" className="button button-danger button-small" onClick={() => onHapus(item.id)}>
+        {bisaHapus ? (
+          konfirmasi ? (
+            <div className="lg-confirm">
+              <span>Hapus {item.layanan}?</span>
+              <button type="button" className="button button-danger button-small" onClick={() => onHapus(item.id)}>
+                Hapus
+              </button>
+              <button type="button" className="button button-quiet button-small" onClick={() => setKonfirmasi(false)}>
+                Batal
+              </button>
+            </div>
+          ) : (
+            <button type="button" className="text-button" onClick={() => setKonfirmasi(true)}>
               Hapus
             </button>
-            <button type="button" className="button button-quiet button-small" onClick={() => setKonfirmasi(false)}>
-              Batal
-            </button>
-          </div>
+          )
         ) : (
-          <button type="button" className="text-button" onClick={() => setKonfirmasi(true)}>
-            Hapus
-          </button>
+          <p className="lg-lock-note">Hanya {item.pemilik} yang bisa menandai bayar</p>
         )}
       </div>
     </li>
@@ -200,22 +260,27 @@ const LAINNYA = 'Lainnya'
 const bulanPanjang = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' })
 
 function FormLangganan({
+  akun,
   hariIni,
   onBatal,
   onSimpan,
 }: {
+  akun: Akun
   hariIni: Date
   onBatal: () => void
   onSimpan: (baru: LanggananBaru) => void
 }) {
   const id = useId()
-  const semua = circle.members.map((m) => m.name)
+  const pemilik = akun.nama
+  const semua = useMemo(() => {
+    const dasar = circle.members.map((m) => m.name)
+    return dasar.some((n) => adalahAkun(akun, n)) ? dasar : [...dasar, akun.nama]
+  }, [akun])
   const [pilihan, setPilihan] = useState<string>(DAFTAR_LAYANAN[0].nama)
   const [namaLain, setNamaLain] = useState('')
   const [harga, setHarga] = useState('')
   const [siklus, setSiklus] = useState<Siklus>(1)
   const [tanggal, setTanggal] = useState(hariIni.getDate())
-  const [pemilik, setPemilik] = useState(semua[0] ?? '')
   const [anggota, setAnggota] = useState<string[]>(semua)
 
   const pertama = bulanTagihanPertama(tanggal, hariIni)
@@ -327,16 +392,16 @@ function FormLangganan({
           </label>
         )}
 
-        <label className="field" htmlFor={`${id}-pemilik`}>
+        <div className="field">
           <span className="field-label">Pemilik akun</span>
-          <select id={`${id}-pemilik`} value={pemilik} onChange={(e) => setPemilik(e.target.value)}>
-            {semua.map((nama) => (
-              <option key={nama} value={nama}>
-                {nama}
-              </option>
-            ))}
-          </select>
-        </label>
+          <div className="lg-owner-lock" aria-label={`Pemilik akun ${pemilik} (akun aktif)`}>
+            <span className="lg-owner-avatar" aria-hidden="true">
+              {inisial(pemilik)}
+            </span>
+            <strong className="lg-owner-name">{pemilik}</strong>
+            <span className="lg-owner-tag">Akun kamu</span>
+          </div>
+        </div>
       </div>
 
       <fieldset className="lg-fieldset">
