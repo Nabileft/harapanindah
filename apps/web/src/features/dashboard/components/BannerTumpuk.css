@@ -1,12 +1,14 @@
 /*
   Tumpukan banner bergaya beranda A24:
   tiap banner memenuhi layar dan menempel (sticky), lalu banner berikutnya meluncur naik
-  menutupinya dengan bingkai putih tipis di tepi serta parallax halus pada gambar latar.
+  menutupinya dengan animasi scroll native GPU (view-timeline), parallax 0.25×, redaman gelap
+  saat tertutup, serta bingkai putih slide terakhir yang menyempit masuk ke daftar fitur.
   PENTING: jangan beri overflow: hidden pada .tumpuk agar position: sticky tetap jalan.
 */
 
 .tumpuk {
   --bingkai: 6px;
+  --tambah-bingkai: 18px;
   --intip: clamp(2rem, 5vh, 3.75rem);
   --intip: clamp(2rem, 5svh, 3.75rem);
 
@@ -24,6 +26,8 @@
   height: calc(100svh - var(--intip));
   padding: var(--bingkai) var(--bingkai) 0;
   background: var(--color-bg);
+  view-timeline-name: --slide;
+  view-timeline-axis: block;
 }
 
 .tumpuk-slide--lengket {
@@ -33,6 +37,22 @@
 
 .tumpuk-slide--akhir {
   padding-bottom: var(--bingkai);
+}
+
+.tumpuk-kertas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.tumpuk-gelap {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgb(4 13 28 / 0.42);
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Header foto memenuhi slide pertama dengan tinggi dari .tumpuk-slide. */
@@ -69,10 +89,16 @@
 
 .banner-media {
   position: absolute;
-  inset: -5% 0 0;
+  inset: 0;
   pointer-events: none;
-  transform: translate3d(0, var(--geser, 0%), 0);
-  will-change: transform;
+}
+
+.banner-tombol--jejak .banner-media {
+  inset: 0 0 -24%;
+}
+
+.banner-tombol--langganan .banner-media {
+  inset: -20% 0;
 }
 
 .banner-media-skala {
@@ -97,7 +123,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 80%;
+  object-position: center 50%;
 }
 
 .banner-poster {
@@ -192,22 +218,159 @@
   display: inline-block;
 }
 
+/* ---------- Keyframes & Animasi Scroll Ala A24 ---------- */
+
+@keyframes tumpuk-drift-jejak {
+  from {
+    translate: 0 -19.35%;
+  }
+  to {
+    translate: 0 0%;
+  }
+}
+
+@keyframes tumpuk-drift-jejak-hp {
+  from {
+    translate: 0 -13.04%;
+  }
+  to {
+    translate: 0 0%;
+  }
+}
+
+@keyframes tumpuk-drift-langganan {
+  from {
+    translate: 0 -14.28%;
+  }
+  to {
+    translate: 0 14.28%;
+  }
+}
+
+@keyframes tumpuk-mundur {
+  from {
+    translate: 0 0%;
+  }
+  to {
+    translate: 0 10%;
+  }
+}
+
+@keyframes tumpuk-tutup {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tumpuk-bingkai-akhir {
+  from {
+    clip-path: inset(0px);
+  }
+  to {
+    clip-path: inset(0px var(--tambah-bingkai) 0px);
+  }
+}
+
 @media (max-width: 665px) {
   .tumpuk {
     --bingkai: 3.5px;
+    --tambah-bingkai: 10.5px;
     --intip: 0px;
   }
 
   .banner-tombol {
     padding: 1rem 0.875rem 1.35rem;
   }
+
+  .banner-tombol--jejak .banner-media {
+    inset: 0 0 -15%;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tumpuk-slide--awal .hero {
+      animation: tumpuk-mundur 1ms linear both;
+      animation-timeline: --slide;
+      animation-range: exit 0% exit 100%;
+      will-change: translate;
+    }
+
+    .tumpuk-slide--lengket .tumpuk-gelap {
+      animation: tumpuk-tutup 1ms linear both;
+      animation-timeline: --slide;
+      animation-range: exit 0% exit 100%;
+      will-change: opacity;
+    }
+
+    .tumpuk-slide--jejak .banner-media {
+      animation: tumpuk-drift-jejak 1ms linear both;
+      animation-timeline: --slide;
+      animation-range: entry 0% exit 0%;
+      will-change: translate;
+    }
+
+    @media (max-width: 665px) {
+      .tumpuk-slide--jejak .banner-media {
+        animation-name: tumpuk-drift-jejak-hp;
+      }
+    }
+
+    .tumpuk-slide--akhir .banner-media {
+      animation: tumpuk-drift-langganan 1ms linear both;
+      animation-timeline: --slide;
+      animation-range: entry 0% exit 100%;
+      will-change: translate;
+    }
+
+    .tumpuk-slide--akhir .banner-tombol {
+      animation: tumpuk-bingkai-akhir 1ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+      animation-timeline: --slide;
+      animation-range: exit 0% exit 85%;
+      will-change: clip-path;
+    }
+  }
+}
+
+@supports not (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tumpuk-slide--awal .hero {
+      translate: 0 calc(var(--keluar, 0) * 10%);
+      will-change: translate;
+    }
+
+    .tumpuk-slide--lengket .tumpuk-gelap {
+      opacity: var(--keluar, 0);
+      will-change: opacity;
+    }
+
+    .tumpuk-slide--jejak .banner-media {
+      translate: 0 calc((var(--masuk, 0) - 1) * 19.35%);
+      will-change: translate;
+    }
+
+    @media (max-width: 665px) {
+      .tumpuk-slide--jejak .banner-media {
+        translate: 0 calc((var(--masuk, 0) - 1) * 13.04%);
+      }
+    }
+
+    .tumpuk-slide--akhir .banner-media {
+      translate: 0 calc(((var(--masuk, 0) + var(--keluar, 0)) - 1) * 14.28%);
+      will-change: translate;
+    }
+
+    .tumpuk-slide--akhir .banner-tombol {
+      clip-path: inset(0px calc(min(1, var(--keluar, 0) / 0.85) * var(--tambah-bingkai)) 0px);
+      will-change: clip-path;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .banner-media {
-    transform: none;
-  }
-
   .banner-media-skala,
   .banner-cta,
   .banner-panah {

@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import jejakKitaFoto from '../../../assets/banners/jejak-kita.jpg'
 import { urutkan } from '../../langganan/periode'
 import type { LanggananStore } from '../../langganan/useLangganan'
 import { muatPeta } from '../../peta/muatPeta'
-import type { MemoriesStore } from '../../peta/useMemories'
 import { HeroHeader } from './HeroHeader'
 import { Sapaan } from './Sapaan'
 import './BannerTumpuk.css'
 
 type BannerTumpukProps = {
-  kenangan: MemoriesStore
   langganan: LanggananStore
   onPilihFitur: (id: string) => void
 }
@@ -57,35 +56,45 @@ function JudulBanner({ teks }: { teks: string }) {
 
 /**
  * Tumpukan banner ala beranda A24:
- * 1. Banner awal foto HARAPAN INDAH (tetap paling atas, menempel saat digulir).
- * 2. Banner besar "Jejak Kita" yang meluncur naik menutupi banner awal.
- * 3. Banner besar "Langganan" yang meluncur naik menutupi "Jejak Kita", lalu ikut naik ke daftar fitur.
- * Klik salah satu banner fitur untuk langsung membuka dan menggulir ke fiturnya di bawah.
+ * 1. Banner awal foto Harapan Indah (menempel saat digulir, sedikit mundur + meredup saat tertutup).
+ * 2. Banner besar "Jejak Kita" yang meluncur naik menutupi banner awal dengan parallax 0.25×.
+ * 3. Banner besar "Langganan" yang meluncur naik, lalu bingkai sampingnya menyempit masuk ke daftar fitur.
+ * Di browser yang mendukung CSS `animation-timeline: view()`, animasi berjalan 100% di GPU tanpa JS scroll;
+ * selain itu memakai fallback ringan berbasis requestAnimationFrame.
  */
-export function BannerTumpuk({ kenangan, langganan, onPilihFitur }: BannerTumpukProps) {
+export function BannerTumpuk({ langganan, onPilihFitur }: BannerTumpukProps) {
   const [hariIni] = useState(() => new Date())
+  const tumpukRef = useRef<HTMLElement>(null)
+  const slideAwalRef = useRef<HTMLDivElement>(null)
   const slideJejakRef = useRef<HTMLElement>(null)
   const slideLanggananRef = useRef<HTMLElement>(null)
 
-  const sampul = kenangan.memories.find((m) => m.foto.length > 0)?.foto[0]
   const utama = urutkan(langganan.items, hariIni)[0]
 
-  // Parallax halus ala A24: media bergeser pelan saat banner naik masuk layar, tanpa re-render React.
+  // Fallback JS hanya aktif bila browser belum mendukung `animation-timeline: view()`.
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const slides = [slideJejakRef.current, slideLanggananRef.current].filter(
+    if (typeof CSS !== 'undefined' && CSS.supports('animation-timeline', 'view()')) return
+
+    const tumpuk = tumpukRef.current
+    const slides = [slideAwalRef.current, slideJejakRef.current, slideLanggananRef.current].filter(
       (el): el is HTMLElement => el !== null,
     )
-    if (slides.length === 0) return
+    if (!tumpuk || slides.length === 0) return
 
     let frame = 0
     const perbarui = () => {
       frame = 0
-      const tinggi = window.innerHeight || 1
+      const vh = window.innerHeight || 1
+      let y = tumpuk.getBoundingClientRect().top
+
       for (const slide of slides) {
-        const rect = slide.getBoundingClientRect()
-        const progress = Math.min(1, Math.max(0, rect.top / tinggi))
-        slide.style.setProperty('--geser', `${(-progress * 4.5).toFixed(2)}%`)
+        const h = slide.offsetHeight || 1
+        const masuk = Math.min(1, Math.max(0, (vh - y) / vh))
+        const keluar = Math.min(1, Math.max(0, -y / h))
+        slide.style.setProperty('--masuk', masuk.toFixed(4))
+        slide.style.setProperty('--keluar', keluar.toFixed(4))
+        y += h
       }
     }
 
@@ -104,13 +113,24 @@ export function BannerTumpuk({ kenangan, langganan, onPilihFitur }: BannerTumpuk
   }, [])
 
   return (
-    <section className="tumpuk" aria-label="Sorotan fitur">
-      <div className="tumpuk-slide tumpuk-slide--lengket tumpuk-slide--awal" style={{ '--z': 1 } as CSSProperties}>
-        <Sapaan />
-        <HeroHeader layout="fullscreen" />
+    <section ref={tumpukRef} className="tumpuk" aria-label="Sorotan fitur">
+      <div
+        ref={slideAwalRef}
+        className="tumpuk-slide tumpuk-slide--lengket tumpuk-slide--awal"
+        style={{ '--z': 1 } as CSSProperties}
+      >
+        <div className="tumpuk-kertas">
+          <Sapaan />
+          <HeroHeader layout="fullscreen" />
+          <div className="tumpuk-gelap" aria-hidden="true" />
+        </div>
       </div>
 
-      <article ref={slideJejakRef} className="tumpuk-slide tumpuk-slide--lengket" style={{ '--z': 2 } as CSSProperties}>
+      <article
+        ref={slideJejakRef}
+        className="tumpuk-slide tumpuk-slide--lengket tumpuk-slide--jejak"
+        style={{ '--z': 2 } as CSSProperties}
+      >
         <button
           type="button"
           className="banner-tombol banner-tombol--jejak"
@@ -120,7 +140,7 @@ export function BannerTumpuk({ kenangan, langganan, onPilihFitur }: BannerTumpuk
         >
           <div className="banner-media" aria-hidden="true">
             <div className="banner-media-skala">
-              {sampul && <img className="banner-foto" src={sampul.src} alt="" />}
+              <img className="banner-foto" src={jejakKitaFoto} alt="" />
             </div>
             <div className="banner-vignette" />
           </div>
@@ -134,6 +154,8 @@ export function BannerTumpuk({ kenangan, langganan, onPilihFitur }: BannerTumpuk
             </span>
             <JudulBanner teks="Jejak Kita" />
           </div>
+
+          <div className="tumpuk-gelap" aria-hidden="true" />
         </button>
       </article>
 

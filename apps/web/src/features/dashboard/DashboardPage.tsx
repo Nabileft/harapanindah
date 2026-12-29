@@ -12,7 +12,6 @@ export function DashboardPage() {
   return (
     <main>
       <BannerTumpuk
-        kenangan={kenangan}
         langganan={langganan}
         onPilihFitur={(id) => daftarRef.current?.buka(id)}
       />
