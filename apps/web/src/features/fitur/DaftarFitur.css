@@ -7,7 +7,7 @@
   /* 44px di HP kecil, sekitar 48px di HP biasa, sampai 136px di layar lebar. */
   --judul: clamp(2.75rem, 1.2rem + 7.4vw, 8.5rem);
   --tepi: clamp(1rem, 4vw, 3rem);
-  --jarak: clamp(3rem, 8vw, 6rem);
+  --jarak: clamp(2rem, 8vw, 6rem);
   --pratinjau-lebar: clamp(15rem, 30vw, 30rem);
   --pratinjau-tinggi: calc(var(--pratinjau-lebar) * 3 / 4);
   /* --laci (lama animasi buka/tutup) diisi dari DaftarFitur.tsx. */

@@ -47,7 +47,14 @@
 /* ---------- Tampilan layar penuh (layout="fullscreen") ----------
    Foto selebar layar. Di laptop fotonya jadi lebih tinggi dari layar, jadi bagian bawahnya
    (kaki) yang terpotong, sementara judul dan kepala dijaga tetap terlihat.
-   Di HP foto menempel di bawah, dan langit di atasnya diteruskan dengan warna latar. */
+   Di HP foto menempel di bawah dan tinggi header dibatasi agar langit kosong di atas
+   tidak terlalu panjang. */
+
+.hero[data-layout='fullscreen'] {
+  /* Di layar vertikal (HP), tinggi header dibatasi agar langit kosong di atas tidak terlalu panjang. */
+  height: min(100vh, max(24rem, 100vw));
+  height: min(100svh, max(24rem, 100vw));
+}
 
 .hero[data-layout='fullscreen'] .hero-frame {
   --w: 100cqw;
