@@ -14,6 +14,9 @@ import { groupByCity, OTHER_KEY } from '../peta/cities'
 import { muatPeta } from '../peta/muatPeta'
 import { PetaJejak } from '../peta/PetaJejak'
 import type { MemoriesStore } from '../peta/useMemories'
+import { SampulThread } from '../thread/SampulThread'
+import { Thread } from '../thread/Thread'
+import type { ThreadStore } from '../thread/useThread'
 import './DaftarFitur.css'
 
 /*
@@ -91,10 +94,11 @@ export type DaftarFiturHandle = {
 type DaftarFiturProps = {
   kenangan: MemoriesStore
   langganan: LanggananStore
+  thread: ThreadStore
   ref?: Ref<DaftarFiturHandle>
 }
 
-export function DaftarFitur({ kenangan, langganan, ref }: DaftarFiturProps) {
+export function DaftarFitur({ kenangan, langganan, thread, ref }: DaftarFiturProps) {
   const [hariIni] = useState(() => new Date())
 
   const jumlahKota = groupByCity(kenangan.memories).filter((f) => f.key !== OTHER_KEY).length
@@ -115,6 +119,13 @@ export function DaftarFitur({ kenangan, langganan, ref }: DaftarFiturProps) {
       label: `${langganan.items.length} layanan`,
       pratinjau: <SampulLangganan items={langganan.items} hariIni={hariIni} />,
       isi: () => <Langganan store={langganan} />,
+    },
+    {
+      id: 'thread',
+      judul: 'Thread',
+      label: `${thread.posts.length} kiriman`,
+      pratinjau: <SampulThread posts={thread.posts} />,
+      isi: () => <Thread store={thread} kenangan={kenangan} onBukaFitur={buka} />,
     },
   ]
 

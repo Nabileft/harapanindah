@@ -1,0 +1,51 @@
+export type Penulis = {
+  username: string
+  nama: string
+}
+
+export type Balasan = {
+  id: string
+  penulis: Penulis
+  isi: string
+  dibuat: number
+}
+
+export type AktivitasKenangan = {
+  jenis: 'kenangan'
+  memoryId: string
+  judul: string
+  kota?: string
+  jumlahFoto: number
+}
+
+export type AktivitasBayar = {
+  jenis: 'bayar'
+  langgananId: string
+  layanan: string
+  warna: string
+  perOrang: number
+  pemilik: string
+  periode: string
+  pembayar: string
+}
+
+export type MediaMeta = {
+  id: string
+  jenis: 'foto' | 'video'
+  mime: string
+  nama: string
+  lebar?: number
+  tinggi?: number
+}
+
+export type Kiriman = {
+  id: string
+  penulis: Penulis
+  isi: string
+  dibuat: number
+  disukaiOleh: string[]
+  balasan: Balasan[]
+  media?: MediaMeta[]
+  aktivitas?: AktivitasKenangan | AktivitasBayar
+  contoh?: boolean
+}

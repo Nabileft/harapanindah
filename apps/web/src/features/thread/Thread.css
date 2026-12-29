@@ -1,0 +1,922 @@
+/*
+  Fitur "Thread": microblog ala Twitter/Threads dengan login akun lokal,
+  balasan beruntun, serta feed otomatis dari foto Jejak Kita dan pembayaran Langganan.
+*/
+
+.th {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.1rem, 2.2vw, 1.6rem);
+  width: 100%;
+  padding-block: 0.5rem clamp(3rem, 6vw, 5rem);
+}
+
+.th-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+
+.th-lede {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: clamp(0.95rem, 1.2vw, 1.0625rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* ---------- Avatar & Status Akun ---------- */
+
+.th-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.th-avatar-kecil {
+  width: 1.9rem;
+  height: 1.9rem;
+  font-size: 0.8125rem;
+}
+
+.th-avatar-mini {
+  width: 1.35rem;
+  height: 1.35rem;
+  font-size: 0.7rem;
+}
+
+.th-akun-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.th-akun-handle {
+  margin-right: 0.25rem;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* ---------- Panel Login / Daftar ---------- */
+
+.th-auth {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: clamp(1.1rem, 2.5vw, 1.5rem);
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  animation: th-in 0.28s var(--ease-soft);
+}
+
+.th-auth-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.th-auth-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.th-auth-sub {
+  margin: 0.25rem 0 0;
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+}
+
+.th-label {
+  margin: 0 0 0.5rem;
+  color: var(--color-ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.th-quick-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.th-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.4rem;
+  border: 1px solid rgb(10 10 10 / 0.2);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.th-quick-btn:hover {
+  border-color: var(--color-ink);
+}
+
+.th-quick-btn:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.th-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.th-divider::before,
+.th-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-line);
+}
+
+.th-auth-modes {
+  display: flex;
+  gap: 1.25rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.th-mode-btn {
+  padding: 0 0 0.55rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-ink-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.th-mode-btn[data-aktif='true'] {
+  border-bottom-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.th-auth-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.85rem;
+}
+
+.th-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.th-field > span {
+  color: var(--color-ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.th-field input {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid rgb(10 10 10 / 0.18);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.9375rem;
+}
+
+.th-field input:focus {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.th-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #c8372d;
+  font-size: 0.8125rem;
+}
+
+.th-auth-actions {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Komposer Kiriman ---------- */
+
+.th-composer {
+  display: flex;
+  gap: 0.85rem;
+  padding: 1.1rem 0;
+  border-block: 1px solid var(--color-line);
+}
+
+.th-composer-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.th-composer-who {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.th-composer-who span {
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+}
+
+.th-composer textarea {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  resize: none;
+}
+
+.th-composer textarea::placeholder {
+  color: rgb(10 10 10 / 0.4);
+}
+
+.th-composer textarea:focus {
+  outline: none;
+}
+
+.th-composer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.th-composer-tools,
+.th-composer-submit {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.th-media-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid rgb(10 10 10 / 0.18);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    opacity 0.2s;
+}
+
+.th-media-pick:not(:disabled):hover {
+  border-color: var(--color-ink);
+  background: var(--color-surface);
+}
+
+.th-media-pick:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.th-media-pick:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.th-composer-media {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.55rem;
+  max-width: 36rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.th-composer-media li {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.th-composer-media img,
+.th-composer-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.th-media-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: rgb(4 13 28 / 0.78);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.th-media-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(4 13 28 / 0.8);
+  color: #ffffff;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.th-media-remove:hover {
+  background: rgb(4 13 28 / 0.95);
+}
+
+.th-media-error {
+  margin: 0;
+  color: #c8372d;
+  font-size: 0.8125rem;
+}
+
+.th-count {
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Tab Filter ---------- */
+
+.th-tabs {
+  display: flex;
+  gap: 1.25rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.th-tab {
+  padding: 0 0 0.65rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-ink-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.th-tab:hover {
+  color: var(--color-ink);
+}
+
+.th-tab[data-aktif='true'] {
+  border-bottom-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.th-tab:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* ---------- Daftar Feed ---------- */
+
+.th-feed {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.th-post {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.85rem;
+  padding-block: 1.15rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.th-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.th-line {
+  flex: 1;
+  width: 1.5px;
+  min-height: 1rem;
+  background: var(--color-line);
+}
+
+.th-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.th-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.4rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.th-name {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.th-handle,
+.th-dot,
+.th-time {
+  color: var(--color-ink-muted);
+}
+
+.th-chip-bayar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.th-service-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
+.th-text {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 0.98rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Media Kiriman (Foto & Video) ---------- */
+
+.th-media-grid {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 44rem;
+  margin-top: 0.15rem;
+}
+
+.th-media-grid[data-count='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.th-media-grid[data-count='2'],
+.th-media-grid[data-count='4'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.th-media-grid[data-count='3'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.th-media-grid[data-count='3'] > :first-child {
+  grid-column: 1 / -1;
+}
+
+.th-media-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-surface);
+  cursor: zoom-in;
+}
+
+.th-media-btn:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.th-media-btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.th-media-grid[data-count='1'] .th-media-btn img {
+  height: auto;
+  max-height: 28rem;
+  aspect-ratio: auto;
+}
+
+.th-media-video {
+  display: block;
+  width: 100%;
+  max-height: 28rem;
+  border-radius: 12px;
+  background: #070709;
+  object-fit: contain;
+}
+
+/* ---------- Lightbox Foto Thread ---------- */
+
+.th-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 3.5rem 1rem 1.5rem;
+  background: rgb(4 13 28 / 0.94);
+  animation: th-in 0.2s var(--ease-soft);
+}
+
+.th-lightbox img {
+  display: block;
+  max-width: min(100%, 1280px);
+  max-height: calc(100dvh - 5rem);
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.th-lightbox-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.14);
+  color: #ffffff;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.th-lightbox-close:hover {
+  background: rgb(255 255 255 / 0.24);
+}
+
+/* ---------- Lampiran Aktivitas ---------- */
+
+.th-attach {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.15rem;
+  padding: 0.7rem;
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+.th-photos {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 36rem;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+}
+
+.th-photos[data-count='1'] img {
+  max-height: 18rem;
+}
+
+.th-photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.th-attach-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+}
+
+.th-attach-caption {
+  color: var(--color-ink-soft);
+  font-size: 0.8125rem;
+}
+
+.th-receipt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+  margin-top: 0.15rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+.th-receipt-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.th-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.th-link-btn:hover {
+  opacity: 0.65;
+}
+
+/* ---------- Aksi Suka, Balas, Hapus ---------- */
+
+.th-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  margin-top: 0.2rem;
+}
+
+.th-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: color 0.18s;
+}
+
+.th-action:hover {
+  color: var(--color-ink);
+}
+
+.th-action[data-aktif='true'] {
+  color: #c8372d;
+}
+
+.th-action-hapus {
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.th-confirm {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.th-confirm-del {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #c8372d;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---------- Balasan Beruntun ---------- */
+
+.th-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-top: 0.35rem;
+}
+
+.th-reply-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.th-reply {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.th-reply-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.th-reply-del {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.th-reply-del:hover {
+  color: #c8372d;
+}
+
+.th-reply-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.th-reply-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid rgb(10 10 10 / 0.18);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.th-reply-form input:focus {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.th-empty {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: 0.9375rem;
+}
+
+.th .form-error {
+  color: #c8372d;
+}
+
+.th .form-note {
+  color: var(--color-ink-muted);
+}
+
+/* ---------- Pratinjau Hover (Sampul) ---------- */
+
+.sampul-thread {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: clamp(1rem, 1.8vw, 1.5rem);
+  color: #ffffff;
+  background:
+    radial-gradient(80% 80% at 85% 15%, rgb(255 255 255 / 0.16) 0%, transparent 65%),
+    linear-gradient(155deg, #1b1e28 0%, #0b0c10 100%);
+}
+
+.sampul-thread p {
+  margin: 0;
+}
+
+.sampul-thread-atas {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.sampul-thread-isi {
+  font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.sampul-thread-penulis {
+  margin-top: 0.65rem;
+  font-size: 0.875rem;
+  color: rgb(255 255 255 / 0.7);
+}
+
+@keyframes th-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .th-post {
+    gap: 0.7rem;
+  }
+
+  .th-action-hapus,
+  .th-confirm {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .th-auth {
+    animation: none;
+  }
+}

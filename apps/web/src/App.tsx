@@ -1,5 +1,10 @@
+import { PenggunaProvider } from './features/akun/usePengguna'
 import { DashboardPage } from './features/dashboard/DashboardPage'
 
 export default function App() {
-  return <DashboardPage />
+  return (
+    <PenggunaProvider>
+      <DashboardPage />
+    </PenggunaProvider>
+  )
 }
