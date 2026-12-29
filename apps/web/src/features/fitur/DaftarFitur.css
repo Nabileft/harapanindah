@@ -8,8 +8,8 @@
   --judul: clamp(2.75rem, 1.2rem + 7.4vw, 8.5rem);
   --tepi: clamp(1rem, 4vw, 3rem);
   --jarak: clamp(2rem, 8vw, 6rem);
-  --pratinjau-lebar: clamp(15rem, 30vw, 30rem);
-  --pratinjau-tinggi: calc(var(--pratinjau-lebar) * 3 / 4);
+  --pratinjau-lebar: clamp(16rem, 40vw, 37.5rem);
+  --pratinjau-tinggi: min(calc(var(--pratinjau-lebar) * 3 / 4), 76svh);
   /* --laci (lama animasi buka/tutup) diisi dari DaftarFitur.tsx. */
   --ease-laci: cubic-bezier(0.65, 0, 0.35, 1);
 
@@ -43,7 +43,7 @@
 
 .fitur-pratinjau {
   position: sticky;
-  top: calc(50vh - var(--pratinjau-tinggi) / 2);
+  top: max(1rem, calc(50vh - var(--pratinjau-tinggi) / 2));
   height: var(--pratinjau-tinggi);
 }
 

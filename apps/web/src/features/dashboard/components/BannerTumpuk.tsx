@@ -4,7 +4,6 @@ import { muatPeta } from '../../peta/muatPeta'
 import { HeroHeader } from './HeroHeader'
 import { SampulDanaTalang } from './SampulDanaTalang'
 import { SampulThread } from './SampulThread'
-import { Sapaan } from './Sapaan'
 import './BannerTumpuk.css'
 
 type BannerTumpukProps = {
@@ -124,7 +123,6 @@ export function BannerTumpuk({ onPilihFitur }: BannerTumpukProps) {
         style={{ '--z': 1 } as CSSProperties}
       >
         <div className="tumpuk-kertas">
-          <Sapaan />
           <HeroHeader layout="fullscreen" />
           <div className="tumpuk-gelap" aria-hidden="true" />
         </div>

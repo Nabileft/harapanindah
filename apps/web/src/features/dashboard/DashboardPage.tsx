@@ -7,6 +7,7 @@ import { porsiItem } from '../rab/hitung'
 import { useRab } from '../rab/useRab'
 import { useThread } from '../thread/useThread'
 import { BannerTumpuk } from './components/BannerTumpuk'
+import { Sapaan } from './components/Sapaan'
 
 export function DashboardPage() {
   const { akun } = usePengguna()
@@ -94,6 +95,7 @@ export function DashboardPage() {
 
   return (
     <main>
+      <Sapaan onPilihFitur={(id) => daftarRef.current?.buka(id)} />
       <BannerTumpuk onPilihFitur={(id) => daftarRef.current?.buka(id)} />
       <DaftarFitur
         ref={daftarRef}

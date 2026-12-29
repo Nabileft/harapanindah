@@ -101,7 +101,7 @@
   flex: none;
   width: 0.42em;
   height: 0.42em;
-  border-radius: 50%;
+  border-radius: 0;
   background: var(--warna);
 }
 
@@ -163,12 +163,12 @@
   gap: 0.35rem;
   padding: 0.4rem 0.8rem;
   border: 1px solid rgb(10 10 10 / 0.22);
-  border-radius: 999px;
+  border-radius: 0;
   background: transparent;
   color: var(--color-ink);
   font: inherit;
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.2;
   cursor: pointer;
   transition:
@@ -202,8 +202,9 @@ button.member:not(:disabled):hover {
 }
 
 .member-pemilik {
-  border-style: dashed;
-  color: var(--color-ink-soft);
+  border-style: solid;
+  border-color: var(--color-line);
+  color: var(--color-ink-muted);
   cursor: default;
 }
 
@@ -266,16 +267,16 @@ button.member:not(:disabled):hover {
   flex-direction: column;
   gap: 1.1rem;
   padding: clamp(1.1rem, 2.5vw, 1.6rem);
-  border-radius: 14px;
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  border: 1px solid var(--color-line);
+  border-radius: 0;
+  background: #ffffff;
   animation: lg-in 0.3s var(--ease-soft);
 }
 
 .lg-form-title {
   margin: 0;
   font-size: 1.25rem;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: -0.02em;
 }
 
@@ -289,9 +290,9 @@ button.member:not(:disabled):hover {
 .lg-lock-banner {
   margin: 0;
   padding: 0.7rem 0.95rem;
-  border-radius: 10px;
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  border: 1px solid var(--color-line);
+  border-radius: 0;
+  background: #ffffff;
   color: var(--color-ink-soft);
   font-size: 0.875rem;
 }
@@ -309,7 +310,7 @@ button.member:not(:disabled):hover {
   min-height: 2.85rem;
   padding: 0.45rem 0.75rem;
   border: 1px solid rgb(10 10 10 / 0.14);
-  border-radius: 10px;
+  border-radius: 0;
   background: #ffffff;
   color: var(--color-ink);
 }
@@ -320,11 +321,11 @@ button.member:not(:disabled):hover {
   flex: none;
   width: 1.55rem;
   height: 1.55rem;
-  border-radius: 50%;
+  border-radius: 0;
   background: var(--color-ink);
   color: #ffffff;
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1;
 }
 
@@ -332,7 +333,7 @@ button.member:not(:disabled):hover {
   min-width: 0;
   overflow: hidden;
   font-size: 0.9375rem;
-  font-weight: 500;
+  font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -341,11 +342,12 @@ button.member:not(:disabled):hover {
   margin-left: auto;
   flex: none;
   padding: 0.18rem 0.5rem;
-  border-radius: 999px;
-  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 0;
+  background: transparent;
   color: var(--color-ink-muted);
   font-size: 0.72rem;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .lg-form .field-label {
@@ -358,7 +360,7 @@ button.member:not(:disabled):hover {
   min-height: 2.85rem;
   padding: 0.65rem 0.8rem;
   border: 1px solid rgb(10 10 10 / 0.18);
-  border-radius: 10px;
+  border-radius: 0;
   background: #ffffff;
   color: var(--color-ink);
   font: inherit;
