@@ -75,6 +75,43 @@
   }
 }
 
+@media (max-width: 640px) {
+  .hero[data-layout='fullscreen'] .hero-frame {
+    /* Penuhi tinggi layar penuh seperti banner Jejak Kita. */
+    --w: max(100cqw, calc(100cqh * 3 / 4));
+    --photo-h: calc(var(--w) * 4 / 3);
+    top: min(0px, calc(100cqh - var(--photo-h)));
+  }
+
+  /* Gradasi gelap di bawah foto agar judul putih di depan foto tetap kontras. */
+  .hero[data-layout='fullscreen'] .hero-frame:first-child::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      to top,
+      rgb(4 13 28 / 0.82) 0%,
+      rgb(4 13 28 / 0.22) 38%,
+      transparent 62%
+    );
+    pointer-events: none;
+  }
+
+  .hero[data-layout='fullscreen'] .hero-bottom-fade {
+    display: none;
+  }
+
+  /* Posisi judul di HP mengikuti banner Jejak Kita: penuh selebar layar, tepat di atas dock Safari. */
+  .hero[data-layout='fullscreen'] .hero-title {
+    z-index: 2;
+    bottom: clamp(7.25rem, 16.5lvh, 9rem);
+    font-size: calc(92vw / var(--title-em));
+    color: #ffffff;
+    pointer-events: none;
+  }
+}
+
 /* Tepi atas foto memudar ke warna langit (hanya kelihatan di HP). */
 .hero[data-layout='fullscreen'] .hero-fade {
   mask-image: linear-gradient(to bottom, transparent, #000 12%);

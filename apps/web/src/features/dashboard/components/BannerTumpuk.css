@@ -179,8 +179,14 @@
 }
 
 @media (max-width: 640px) {
+  .tumpuk-slide {
+    /* Penuhi tinggi layar penuh di balik dock Safari agar tidak ada garis putih di awal. */
+    height: 100vh;
+    height: 100lvh;
+  }
+
   .banner-tombol {
-    padding-bottom: clamp(2rem, 5svh, 3rem);
+    padding-bottom: clamp(6.75rem, 15.5lvh, 8.5rem);
   }
 }
 
