@@ -178,8 +178,7 @@ export function Sapaan({ onPilihFitur }: SapaanProps) {
           >
             <div className="sapaan-modal-box" role="dialog" aria-modal="true" aria-label="Masuk akun">
               <PanelAuth
-                judul="Masuk ke Harapan Indah"
-                deskripsi="Pilih namamu langsung atau masuk dengan akun sendiri."
+                judul="Masuk ke Harkonnen"
                 bisaBatal
                 onSelesai={() => setBukaAuth(false)}
               />

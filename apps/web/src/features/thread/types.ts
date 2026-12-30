@@ -47,6 +47,9 @@ export type MediaMeta = {
   nama: string
   lebar?: number
   tinggi?: number
+  /** URL eksternal (misal Cloudinary) bila tidak disimpan di koleksi `media` Firestore. */
+  url?: string
+  thumbUrl?: string
 }
 
 export type Kiriman = {

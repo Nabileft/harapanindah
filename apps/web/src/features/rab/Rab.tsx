@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type FormEvent } from 'react'
 import { PanelAuth } from '../akun/PanelAuth'
-import { adalahAkun, usePengguna, type Akun } from '../akun/usePengguna'
+import { adalahAdmin, adalahAkun, bisaKelolaData, usePengguna, type Akun } from '../akun/usePengguna'
 import { circle } from '../dashboard/data/circle'
 import { angka, rupiah } from '../langganan/format'
 import { porsiItem, rekapTagihanAcara, ringkasanAcara, ringkasanSemua } from './hitung'
@@ -214,10 +214,6 @@ export function Rab({ store }: { store: RabStore }) {
       {!tersimpan && (
         <p className="form-error">Perubahan belum tersimpan karena browser ini tidak mengizinkan penyimpanan.</p>
       )}
-      <p className="form-note">
-        Untuk sementara catatan Dana Talang disimpan di browser ini saja. Saat tersambung ke Firebase, semua anggota melihat
-        tagihan dan status ganti yang sama.
-      </p>
     </div>
   )
 }
@@ -257,7 +253,8 @@ function PanelAcara({
   const rekap = rekapTagihanAcara(acara)
   const tanggalTampil = tampilTanggal(acara.tanggal)
   const bisaHapusAcara =
-    Boolean(akun) && (Boolean(acara.contoh) || !acara.dibuatOleh || adalahAkun(akun, acara.dibuatOleh))
+    Boolean(akun) &&
+    (adalahAdmin(akun) || Boolean(acara.contoh) || !acara.dibuatOleh || adalahAkun(akun, acara.dibuatOleh))
 
   return (
     <section className="rab-event" aria-label={acara.nama}>
@@ -323,7 +320,7 @@ function PanelAcara({
           ) : (
             <ul className="rab-rekap-list">
               {rekap.map((baris) => {
-                const bisaLunasi = adalahAkun(akun, baris.ke)
+                const bisaLunasi = bisaKelolaData(akun, baris.ke)
                 return (
                   <li key={`${baris.dari}->${baris.ke}`} className="rab-rekap-row">
                     <div className="rab-rekap-text">
@@ -364,7 +361,7 @@ function PanelAcara({
                 <BarisPengeluaran
                   key={item.id}
                   item={item}
-                  bisaKelola={adalahAkun(akun, item.ditalangiOleh)}
+                  bisaKelola={bisaKelolaData(akun, item.ditalangiOleh)}
                   onTandaiLunas={(nama) => onTandaiLunas(item.id, nama)}
                   onHapus={() => onHapusItem(item.id)}
                 />
@@ -537,7 +534,9 @@ function FormPengeluaran({
   onSimpan: (input: InputPengeluaranBaru) => void
 }) {
   const id = useId()
-  const ditalangiOleh = akun.nama
+  const isAdmin = adalahAdmin(akun)
+  const [penalangPilihan, setPenalangPilihan] = useState(akun.nama)
+  const ditalangiOleh = isAdmin ? penalangPilihan : akun.nama
   const [judul, setJudul] = useState('')
   const [nominalStr, setNominalStr] = useState('')
   const [peserta, setPeserta] = useState<string[]>(semuaNama)
@@ -597,13 +596,27 @@ function FormPengeluaran({
 
         <div className="rab-field">
           <span>Ditalangi oleh</span>
-          <div className="rab-owner-lock" aria-label={`Ditalangi oleh ${ditalangiOleh} (akun aktif)`}>
-            <span className="rab-owner-avatar" aria-hidden="true">
-              {inisial(ditalangiOleh)}
-            </span>
-            <strong className="rab-owner-name">{ditalangiOleh}</strong>
-            <span className="rab-owner-tag">Akun kamu</span>
-          </div>
+          {isAdmin ? (
+            <select
+              value={penalangPilihan}
+              onChange={(e) => setPenalangPilihan(e.target.value)}
+              aria-label="Ditalangi oleh"
+            >
+              {semuaNama.map((nama) => (
+                <option key={nama} value={nama}>
+                  {nama}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <div className="rab-owner-lock" aria-label={`Ditalangi oleh ${ditalangiOleh} (akun aktif)`}>
+              <span className="rab-owner-avatar" aria-hidden="true">
+                {inisial(ditalangiOleh)}
+              </span>
+              <strong className="rab-owner-name">{ditalangiOleh}</strong>
+              <span className="rab-owner-tag">Akun kamu</span>
+            </div>
+          )}
         </div>
       </div>
 

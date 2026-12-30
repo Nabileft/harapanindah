@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PanelAuth } from '../akun/PanelAuth'
-import { adalahAkun, usePengguna } from '../akun/usePengguna'
+import { bisaKelolaData, usePengguna } from '../akun/usePengguna'
 import { folderKey, folderSummary, groupByCity, OTHER_KEY, type CityFolder } from './cities'
 import { formatTanggal } from './format'
 import { PrevIcon } from './icons'
@@ -170,10 +170,12 @@ export function PetaJejak({ store, siap = true }: { store: MemoriesStore; siap?:
           <MemoryDetail
             key={selected.id}
             memory={selected}
-            bisaHapus={
-              Boolean(akun) &&
-              (!selected.dibuatOleh || adalahAkun(akun, selected.dibuatOleh.username))
-            }
+            bisaHapus={Boolean(
+              selected &&
+                selected.asal === 'lokal' &&
+                akun &&
+                (!selected.dibuatOleh || bisaKelolaData(akun, selected.dibuatOleh.username)),
+            )}
             onClose={() => setSelectedId(null)}
             onOpenPhoto={(index) => setViewer({ id: selected.id, index })}
             onDelete={async () => {

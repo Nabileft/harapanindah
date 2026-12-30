@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type CSSProperties, type FormEvent } from 'react'
 import { PanelAuth } from '../akun/PanelAuth'
-import { adalahAkun, usePengguna, type Akun } from '../akun/usePengguna'
+import { adalahAdmin, adalahAkun, bisaKelolaData, usePengguna, type Akun } from '../akun/usePengguna'
 import { circle } from '../dashboard/data/circle'
 import { angka, labelSiklus, rupiah, sisaHari, tanggalPendek } from './format'
 import { DAFTAR_LAYANAN, warnaLayanan } from './layanan'
@@ -135,10 +135,6 @@ export function Langganan({ store }: { store: LanggananStore }) {
       {!tersimpan && (
         <p className="form-error">Perubahan belum tersimpan karena browser ini tidak mengizinkan penyimpanan.</p>
       )}
-      <p className="form-note">
-        Untuk sementara data langganan disimpan di browser ini saja. Setelah tersambung ke Firebase, semua anggota
-        melihat data yang sama.
-      </p>
     </div>
   )
 }
@@ -168,7 +164,7 @@ function Baris({
     ? `Lunas, berikutnya ${tanggalPendek(k.periode.berikutnya)}`
     : `Jatuh tempo ${tanggalPendek(k.periode.jatuhTempo)}, ${sisaHari(selisih)}`
 
-  const bisaKelola = adalahAkun(akun, item.pemilik)
+  const bisaKelola = bisaKelolaData(akun, item.pemilik)
   const bisaHapus = Boolean(akun) && (bisaKelola || Boolean(item.contoh))
 
   return (
@@ -271,7 +267,9 @@ function FormLangganan({
   onSimpan: (baru: LanggananBaru) => void
 }) {
   const id = useId()
-  const pemilik = akun.nama
+  const isAdmin = adalahAdmin(akun)
+  const [pemilikPilihan, setPemilikPilihan] = useState(akun.nama)
+  const pemilik = isAdmin ? pemilikPilihan : akun.nama
   const semua = useMemo(() => {
     const dasar = circle.members.map((m) => m.name)
     return dasar.some((n) => adalahAkun(akun, n)) ? dasar : [...dasar, akun.nama]
@@ -394,13 +392,27 @@ function FormLangganan({
 
         <div className="field">
           <span className="field-label">Pemilik akun</span>
-          <div className="lg-owner-lock" aria-label={`Pemilik akun ${pemilik} (akun aktif)`}>
-            <span className="lg-owner-avatar" aria-hidden="true">
-              {inisial(pemilik)}
-            </span>
-            <strong className="lg-owner-name">{pemilik}</strong>
-            <span className="lg-owner-tag">Akun kamu</span>
-          </div>
+          {isAdmin ? (
+            <select
+              value={pemilikPilihan}
+              onChange={(e) => setPemilikPilihan(e.target.value)}
+              aria-label="Pemilik akun"
+            >
+              {semua.map((nama) => (
+                <option key={nama} value={nama}>
+                  {nama}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <div className="lg-owner-lock" aria-label={`Pemilik akun ${pemilik} (akun aktif)`}>
+              <span className="lg-owner-avatar" aria-hidden="true">
+                {inisial(pemilik)}
+              </span>
+              <strong className="lg-owner-name">{pemilik}</strong>
+              <span className="lg-owner-tag">Akun kamu</span>
+            </div>
+          )}
         </div>
       </div>
 

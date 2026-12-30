@@ -1,0 +1,5 @@
+{
+  "buildCommand": "pnpm --filter @tongkrongan/web build",
+  "outputDirectory": "apps/web/dist",
+  "framework": "vite"
+}

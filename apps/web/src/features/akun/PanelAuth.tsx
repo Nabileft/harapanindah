@@ -1,18 +1,12 @@
 import { useId, useState, type FormEvent } from 'react'
-import { circle } from '../dashboard/data/circle'
 import { usePengguna } from './usePengguna'
 import './PanelAuth.css'
 
 type ModeAuth = 'masuk' | 'daftar'
 
-function inisial(nama: string): string {
-  const huruf = nama.trim().replace(/^[^a-zA-Z0-9]+/, '')
-  return (huruf[0] ?? nama[0] ?? '?').toUpperCase()
-}
-
 export function PanelAuth({
-  judul = 'Masuk untuk mengelola data',
-  deskripsi = 'Pilih namamu langsung atau pakai akun sendiri.',
+  judul = 'Masuk ke Harkonnen',
+  deskripsi,
   bisaBatal = false,
   onSelesai,
 }: {
@@ -22,69 +16,50 @@ export function PanelAuth({
   onSelesai: () => void
 }) {
   const id = useId()
-  const { masukAnggota, masukAkun, daftarAkun } = usePengguna()
+  const { modeFirebase, masukAkun, daftarAkun } = usePengguna()
   const [mode, setMode] = useState<ModeAuth>('masuk')
   const [username, setUsername] = useState('')
   const [nama, setNama] = useState('')
   const [sandi, setSandi] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [memuat, setMemuat] = useState(false)
 
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault()
+    if (memuat) return
     setError(null)
-    const hasil =
-      mode === 'masuk' ? masukAkun({ username, sandi }) : daftarAkun({ username, nama, sandi })
-    if (!hasil.ok) {
-      setError(hasil.pesan)
-      return
+    setMemuat(true)
+    try {
+      const hasil =
+        mode === 'masuk'
+          ? await masukAkun({ username, sandi })
+          : await daftarAkun({ username, nama, sandi })
+      if (!hasil.ok) {
+        setError(hasil.pesan)
+        return
+      }
+      setUsername('')
+      setNama('')
+      setSandi('')
+      onSelesai()
+    } finally {
+      setMemuat(false)
     }
-    setUsername('')
-    setNama('')
-    setSandi('')
-    onSelesai()
   }
 
   return (
     <section className="auth-panel" aria-labelledby={`${id}-judul`}>
+      {bisaBatal && (
+        <button type="button" className="text-button auth-panel-close" onClick={onSelesai}>
+          Batal
+        </button>
+      )}
+
       <div className="auth-panel-head">
-        <div>
-          <h3 id={`${id}-judul`} className="auth-panel-title">
-            {judul}
-          </h3>
-          <p className="auth-panel-sub">{deskripsi}</p>
-        </div>
-        {bisaBatal && (
-          <button type="button" className="text-button" onClick={onSelesai}>
-            Batal
-          </button>
-        )}
-      </div>
-
-      <div>
-        <p className="auth-panel-label">Masuk cepat sebagai anggota</p>
-        <ul className="auth-panel-quick">
-          {circle.members.map((anggota) => (
-            <li key={anggota.name}>
-              <button
-                type="button"
-                className="auth-panel-quick-btn"
-                onClick={() => {
-                  masukAnggota(anggota.name)
-                  onSelesai()
-                }}
-              >
-                <span className="auth-panel-avatar" aria-hidden="true">
-                  {inisial(anggota.name)}
-                </span>
-                {anggota.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="auth-panel-divider" aria-hidden="true">
-        <span>atau pakai akun sendiri</span>
+        <h3 id={`${id}-judul`} className="auth-panel-title">
+          {judul}
+        </h3>
+        {deskripsi && <p className="auth-panel-sub">{deskripsi}</p>}
       </div>
 
       <div className="auth-panel-modes" role="tablist" aria-label="Pilih masuk atau daftar">
@@ -116,7 +91,7 @@ export function PanelAuth({
         </button>
       </div>
 
-      <form className="auth-panel-form" onSubmit={submit}>
+      <form className="auth-panel-form" onSubmit={(e) => void submit(e)}>
         <label className="auth-panel-field" htmlFor={`${id}-user`}>
           <span>Username</span>
           <input
@@ -148,7 +123,7 @@ export function PanelAuth({
             type="password"
             value={sandi}
             onChange={(e) => setSandi(e.target.value)}
-            placeholder="Minimal 4 karakter"
+            placeholder={modeFirebase ? 'Minimal 6 karakter' : 'Minimal 4 karakter'}
             autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'}
           />
         </label>
@@ -156,8 +131,8 @@ export function PanelAuth({
         {error && <p className="auth-panel-error">{error}</p>}
 
         <div className="auth-panel-actions">
-          <button type="submit" className="button button-primary button-small">
-            {mode === 'masuk' ? 'Masuk akun' : 'Daftar & masuk'}
+          <button type="submit" className="button button-primary button-small" disabled={memuat}>
+            {memuat ? 'Memproses…' : mode === 'masuk' ? 'Masuk akun' : 'Daftar & masuk'}
           </button>
         </div>
       </form>

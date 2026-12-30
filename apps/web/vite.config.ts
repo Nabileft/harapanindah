@@ -4,7 +4,7 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/harapanindah/',
+  base: process.env.VITE_BASE ?? (process.env.VERCEL ? '/' : '/harapanindah/'),
   plugins: [react(), tailwindcss()],
   build: {
     // Library peta (MapLibre) memang besar, tapi baru dimuat saat section peta hampir terlihat.

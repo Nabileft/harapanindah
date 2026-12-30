@@ -1,4 +1,6 @@
 export type Akun = {
+  /** UID Firebase Auth bila mode Firebase aktif. */
+  uid?: string
   /** Username unik (huruf kecil, angka, garis bawah). */
   username: string
   /** Nama tampilan di profil dan kiriman Thread. */
@@ -23,6 +25,13 @@ export function normalisasiUsername(nilai: string): string {
     .slice(0, 24)
 }
 
+export const ADMIN_USERNAME = 'admin'
+
+/** Mengecek apakah akun yang sedang masuk adalah admin penuh. */
+export function adalahAdmin(akun: Akun | null): boolean {
+  return akun?.username === ADMIN_USERNAME
+}
+
 /** Mengecek apakah nama anggota atau username milik akun yang sedang login. */
 export function adalahAkun(akun: Akun | null, namaAtauUsername?: string | null): boolean {
   if (!akun || !namaAtauUsername) return false
@@ -32,6 +41,11 @@ export function adalahAkun(akun: Akun | null, namaAtauUsername?: string | null):
     normalisasiUsername(bersih) === akun.username ||
     bersih.toLowerCase() === akun.nama.trim().toLowerCase()
   )
+}
+
+/** Admin boleh mengelola semua data; akun biasa hanya miliknya sendiri. */
+export function bisaKelolaData(akun: Akun | null, namaAtauUsername?: string | null): boolean {
+  return adalahAdmin(akun) || adalahAkun(akun, namaAtauUsername)
 }
 
 export function muatSesi(): Akun | null {

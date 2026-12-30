@@ -317,11 +317,6 @@ export function MemoryForm({
           Batal
         </button>
       </div>
-
-      <p className="form-note">
-        Untuk sementara kenangan disimpan di browser ini saja. Setelah tersambung ke Firebase, semua anggota bisa
-        melihatnya.
-      </p>
     </form>
   )
 }

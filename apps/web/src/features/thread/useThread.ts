@@ -1,8 +1,21 @@
+import {
+  collection,
+  deleteDoc,
+  doc,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { normalisasiUsername, type Akun } from '../akun/storage'
 import { rupiah } from '../langganan/format'
 import { porsi } from '../langganan/periode'
 import type { Langganan } from '../langganan/types'
+import { bersihkanUndefined, firebaseAktif, firebaseAuth, firebaseDb } from '../../lib/firebase'
+import { ambilMediaCloud, hapusMediaCloud, simpanMediaCloud } from '../../lib/mediaCloud'
 import type { Memory } from '../peta/types'
 import { contohKiriman } from './data/contoh'
 import {
@@ -22,22 +35,29 @@ const idBaru = () =>
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
 function dataAwal(): Kiriman[] {
+  if (firebaseAktif) return []
   const tersimpan = muatKiriman()
   return tersimpan ?? contohKiriman()
 }
 
 function revokeEntry(entry?: MediaUrlEntry) {
   if (!entry) return
-  URL.revokeObjectURL(entry.src)
-  if (entry.thumb && entry.thumb !== entry.src) {
+  if (entry.src.startsWith('blob:')) URL.revokeObjectURL(entry.src)
+  if (entry.thumb && entry.thumb !== entry.src && entry.thumb.startsWith('blob:')) {
     URL.revokeObjectURL(entry.thumb)
   }
 }
 
+const idBayarLangganan = (langgananId: string, namaPembayar: string, periode: string) =>
+  `bayar-${langgananId}-${normalisasiUsername(namaPembayar)}-${periode}`
+
+const idBayarRab = (acaraId: string, itemId: string, pembayar: string) =>
+  `rab-${acaraId}-${itemId}-${normalisasiUsername(pembayar)}`
+
 /**
- * Sumber data microblog Thread. Sementara metadata disimpan di localStorage
- * dan file foto/video disimpan di IndexedDB browser; saat Firebase sudah siap,
- * cukup isi hook ini yang diganti.
+ * Sumber data microblog Thread:
+ * - Mode Firebase: sinkron real-time ke koleksi `threads` (+ foto di `media` atau Cloudinary).
+ * - Mode lokal: fallback ke localStorage + IndexedDB.
  */
 export function useThread() {
   const [posts, setPosts] = useState<Kiriman[]>(dataAwal)
@@ -45,8 +65,77 @@ export function useThread() {
   const [tersimpan, setTersimpan] = useState(true)
   const terakhir = useRef(posts)
   const urlMapRef = useRef<Record<string, MediaUrlEntry>>({})
+  const fetchingRef = useRef(new Set<string>())
 
   useEffect(() => {
+    if (firebaseAktif && firebaseDb) {
+      let batal = false
+      const q = query(collection(firebaseDb, 'threads'), orderBy('dibuat', 'desc'), limit(100))
+      const unsubscribe = onSnapshot(
+        q,
+        (snap) => {
+          if (batal) return
+          const list: Kiriman[] = snap.docs.map((d) => {
+            const data = d.data() as Partial<Kiriman>
+            return {
+              id: d.id,
+              penulis:
+                data.penulis && typeof data.penulis.username === 'string'
+                  ? data.penulis
+                  : { username: 'anggota', nama: 'Anggota' },
+              isi: typeof data.isi === 'string' ? data.isi : '',
+              dibuat: typeof data.dibuat === 'number' ? data.dibuat : Date.now(),
+              disukaiOleh: Array.isArray(data.disukaiOleh) ? data.disukaiOleh : [],
+              balasan: Array.isArray(data.balasan) ? data.balasan : [],
+              ...(Array.isArray(data.media) && data.media.length > 0 ? { media: data.media } : {}),
+              ...(data.aktivitas ? { aktivitas: data.aktivitas } : {}),
+            }
+          })
+          terakhir.current = list
+          setPosts(list)
+          setTersimpan(true)
+
+          // Isi URL media eksternal & ambil media Firestore yang belum di-cache.
+          let adaTambahan = false
+          const tambahan: Record<string, MediaUrlEntry> = {}
+          const perluAmbil: string[] = []
+
+          for (const post of list) {
+            for (const m of post.media ?? []) {
+              if (urlMapRef.current[m.id]) continue
+              if (m.url) {
+                tambahan[m.id] = { src: m.url, thumb: m.thumbUrl ?? m.url }
+                adaTambahan = true
+              } else if (!fetchingRef.current.has(m.id)) {
+                fetchingRef.current.add(m.id)
+                perluAmbil.push(m.id)
+              }
+            }
+          }
+
+          if (adaTambahan) {
+            urlMapRef.current = { ...urlMapRef.current, ...tambahan }
+            setMediaUrls({ ...urlMapRef.current })
+          }
+
+          for (const mediaId of perluAmbil) {
+            void ambilMediaCloud(mediaId).then((entry) => {
+              if (batal || !entry) return
+              urlMapRef.current = { ...urlMapRef.current, [mediaId]: entry }
+              setMediaUrls({ ...urlMapRef.current })
+            })
+          }
+        },
+        () => {
+          setTersimpan(false)
+        },
+      )
+      return () => {
+        batal = true
+        unsubscribe()
+      }
+    }
+
     let batal = false
     const loaded: Record<string, MediaUrlEntry> = {}
 
@@ -75,11 +164,21 @@ export function useThread() {
     }
   }, [])
 
-  const ubah = useCallback((fn: (list: Kiriman[]) => Kiriman[]) => {
+  const ubahLokal = useCallback((fn: (list: Kiriman[]) => Kiriman[]) => {
     const berikut = fn(terakhir.current)
     terakhir.current = berikut
     setPosts(berikut)
-    setTersimpan(simpanKiriman(berikut))
+    if (!firebaseAktif) {
+      setTersimpan(simpanKiriman(berikut))
+    }
+    return berikut
+  }, [])
+
+  const simpanPostCloud = useCallback(async (post: Kiriman) => {
+    if (!firebaseAktif || !firebaseDb) return
+    const ownerUid = firebaseAuth?.currentUser?.uid
+    await setDoc(doc(firebaseDb, 'threads', post.id), bersihkanUndefined({ ...post, ownerUid }))
+    setTersimpan(true)
   }, [])
 
   const kirim = useCallback(
@@ -90,25 +189,48 @@ export function useThread() {
       const mediaMeta: MediaMeta[] = []
       const newUrls: Record<string, MediaUrlEntry> = {}
 
-      for (const item of lampiran) {
-        await saveThreadMedia({
-          id: item.id,
-          jenis: item.jenis,
-          blob: item.blob,
-          thumb: item.thumb,
-        })
-        newUrls[item.id] = {
-          src: URL.createObjectURL(item.blob),
-          thumb: item.thumb ? URL.createObjectURL(item.thumb) : undefined,
+      if (firebaseAktif && firebaseDb) {
+        const ownerUid = firebaseAuth?.currentUser?.uid
+        for (const item of lampiran) {
+          const hasil = await simpanMediaCloud({
+            id: item.id,
+            jenis: item.jenis,
+            blob: item.blob,
+            thumb: item.thumb,
+            ownerUid,
+          })
+          newUrls[item.id] = { src: hasil.src, thumb: hasil.thumb }
+          mediaMeta.push({
+            id: item.id,
+            jenis: item.jenis,
+            mime: item.mime,
+            nama: item.nama,
+            lebar: item.lebar,
+            tinggi: item.tinggi,
+            ...(hasil.eksternal ? { url: hasil.src, thumbUrl: hasil.thumb } : {}),
+          })
         }
-        mediaMeta.push({
-          id: item.id,
-          jenis: item.jenis,
-          mime: item.mime,
-          nama: item.nama,
-          lebar: item.lebar,
-          tinggi: item.tinggi,
-        })
+      } else {
+        for (const item of lampiran) {
+          await saveThreadMedia({
+            id: item.id,
+            jenis: item.jenis,
+            blob: item.blob,
+            thumb: item.thumb,
+          })
+          newUrls[item.id] = {
+            src: URL.createObjectURL(item.blob),
+            thumb: item.thumb ? URL.createObjectURL(item.thumb) : undefined,
+          }
+          mediaMeta.push({
+            id: item.id,
+            jenis: item.jenis,
+            mime: item.mime,
+            nama: item.nama,
+            lebar: item.lebar,
+            tinggi: item.tinggi,
+          })
+        }
       }
 
       if (Object.keys(newUrls).length > 0) {
@@ -125,10 +247,14 @@ export function useThread() {
         balasan: [],
         ...(mediaMeta.length > 0 ? { media: mediaMeta } : {}),
       }
-      ubah((list) => [baru, ...list])
+
+      ubahLokal((list) => [baru, ...list])
+      if (firebaseAktif && firebaseDb) {
+        await simpanPostCloud(baru)
+      }
       return baru
     },
-    [ubah],
+    [ubahLokal, simpanPostCloud],
   )
 
   const balas = useCallback(
@@ -141,18 +267,26 @@ export function useThread() {
         isi: bersih,
         dibuat: Date.now(),
       }
-      ubah((list) =>
+      const berikut = ubahLokal((list) =>
         list.map((post) =>
           post.id === kirimanId ? { ...post, balasan: [...post.balasan, balasanBaru] } : post,
         ),
       )
+      if (firebaseAktif && firebaseDb) {
+        const target = berikut.find((p) => p.id === kirimanId)
+        if (target) {
+          void updateDoc(doc(firebaseDb, 'threads', kirimanId), {
+            balasan: bersihkanUndefined(target.balasan),
+          }).catch(() => setTersimpan(false))
+        }
+      }
     },
-    [ubah],
+    [ubahLokal],
   )
 
   const suka = useCallback(
     (kirimanId: string, username: string) => {
-      ubah((list) =>
+      const berikut = ubahLokal((list) =>
         list.map((post) => {
           if (post.id !== kirimanId) return post
           const sudah = post.disukaiOleh.includes(username)
@@ -162,8 +296,16 @@ export function useThread() {
           return { ...post, disukaiOleh }
         }),
       )
+      if (firebaseAktif && firebaseDb) {
+        const target = berikut.find((p) => p.id === kirimanId)
+        if (target) {
+          void updateDoc(doc(firebaseDb, 'threads', kirimanId), {
+            disukaiOleh: target.disukaiOleh,
+          }).catch(() => setTersimpan(false))
+        }
+      }
     },
-    [ubah],
+    [ubahLokal],
   )
 
   const hapus = useCallback(
@@ -174,32 +316,49 @@ export function useThread() {
         for (const m of target.media) {
           revokeEntry(nextMap[m.id])
           delete nextMap[m.id]
-          void deleteThreadMedia(m.id).catch(() => {})
+          if (firebaseAktif && firebaseDb) {
+            if (!m.url) void hapusMediaCloud(m.id)
+          } else {
+            void deleteThreadMedia(m.id).catch(() => {})
+          }
         }
         urlMapRef.current = nextMap
         setMediaUrls(nextMap)
       }
-      ubah((list) => list.filter((post) => post.id !== kirimanId))
+      ubahLokal((list) => list.filter((post) => post.id !== kirimanId))
+      if (firebaseAktif && firebaseDb) {
+        void deleteDoc(doc(firebaseDb, 'threads', kirimanId)).catch(() => setTersimpan(false))
+      }
     },
-    [ubah],
+    [ubahLokal],
   )
 
   const hapusBalasan = useCallback(
     (kirimanId: string, balasanId: string) => {
-      ubah((list) =>
+      const berikut = ubahLokal((list) =>
         list.map((post) =>
           post.id === kirimanId
             ? { ...post, balasan: post.balasan.filter((b) => b.id !== balasanId) }
             : post,
         ),
       )
+      if (firebaseAktif && firebaseDb) {
+        const target = berikut.find((p) => p.id === kirimanId)
+        if (target) {
+          void updateDoc(doc(firebaseDb, 'threads', kirimanId), {
+            balasan: bersihkanUndefined(target.balasan),
+          }).catch(() => setTersimpan(false))
+        }
+      }
     },
-    [ubah],
+    [ubahLokal],
   )
 
   const catatKenangan = useCallback(
     (memory: Memory, akun: Akun | null) => {
-      const penulis: Penulis = akun ?? { username: 'harapanindah', nama: 'Harapan Indah' }
+      const penulis: Penulis = akun
+        ? { username: akun.username, nama: akun.nama }
+        : { username: 'harapanindah', nama: 'Harapan Indah' }
       const lokasi = memory.kota ? ` di ${memory.kota}` : ''
       const barisCerita = memory.cerita ? `\n\n${memory.cerita}` : ''
       const jumlahFoto = memory.foto.length
@@ -209,7 +368,7 @@ export function useThread() {
           : `Baru menambah kenangan "${memory.judul}"${lokasi}.${barisCerita}`
 
       const baru: Kiriman = {
-        id: idBaru(),
+        id: `kenangan-${memory.id}`,
         penulis,
         isi,
         dibuat: Date.now(),
@@ -223,16 +382,20 @@ export function useThread() {
           jumlahFoto,
         },
       }
-      ubah((list) => [baru, ...list])
+      ubahLokal((list) => [baru, ...list])
+      if (firebaseAktif && firebaseDb) {
+        void simpanPostCloud(baru).catch(() => setTersimpan(false))
+      }
     },
-    [ubah],
+    [ubahLokal, simpanPostCloud],
   )
 
   const catatBayar = useCallback(
     (item: Langganan, namaPembayar: string, periode: string) => {
       const { perOrang } = porsi(item)
+      const docId = idBayarLangganan(item.id, namaPembayar, periode)
       const baru: Kiriman = {
-        id: idBaru(),
+        id: docId,
         penulis: {
           username: normalisasiUsername(namaPembayar) || 'anggota',
           nama: namaPembayar,
@@ -252,7 +415,7 @@ export function useThread() {
           pembayar: namaPembayar,
         },
       }
-      ubah((list) => [
+      ubahLokal((list) => [
         baru,
         ...list.filter(
           (post) =>
@@ -264,13 +427,16 @@ export function useThread() {
             ),
         ),
       ])
+      if (firebaseAktif && firebaseDb) {
+        void simpanPostCloud(baru).catch(() => setTersimpan(false))
+      }
     },
-    [ubah],
+    [ubahLokal, simpanPostCloud],
   )
 
   const hapusCatatanBayar = useCallback(
     (langgananId: string, namaPembayar: string, periode: string) => {
-      ubah((list) =>
+      ubahLokal((list) =>
         list.filter(
           (post) =>
             !(
@@ -281,8 +447,12 @@ export function useThread() {
             ),
         ),
       )
+      if (firebaseAktif && firebaseDb) {
+        const docId = idBayarLangganan(langgananId, namaPembayar, periode)
+        void deleteDoc(doc(firebaseDb, 'threads', docId)).catch(() => setTersimpan(false))
+      }
     },
-    [ubah],
+    [ubahLokal],
   )
 
   const catatBayarRab = useCallback(
@@ -295,8 +465,9 @@ export function useThread() {
       penerima: string
       pembayar: string
     }) => {
+      const docId = idBayarRab(input.acaraId, input.itemId, input.pembayar)
       const baru: Kiriman = {
-        id: idBaru(),
+        id: docId,
         penulis: {
           username: normalisasiUsername(input.pembayar) || 'anggota',
           nama: input.pembayar,
@@ -316,7 +487,7 @@ export function useThread() {
           pembayar: input.pembayar,
         },
       }
-      ubah((list) => [
+      ubahLokal((list) => [
         baru,
         ...list.filter(
           (post) =>
@@ -328,13 +499,16 @@ export function useThread() {
             ),
         ),
       ])
+      if (firebaseAktif && firebaseDb) {
+        void simpanPostCloud(baru).catch(() => setTersimpan(false))
+      }
     },
-    [ubah],
+    [ubahLokal, simpanPostCloud],
   )
 
   const hapusCatatanBayarRab = useCallback(
     (acaraId: string, itemId: string, pembayar: string) => {
-      ubah((list) =>
+      ubahLokal((list) =>
         list.filter(
           (post) =>
             !(
@@ -345,8 +519,12 @@ export function useThread() {
             ),
         ),
       )
+      if (firebaseAktif && firebaseDb) {
+        const docId = idBayarRab(acaraId, itemId, pembayar)
+        void deleteDoc(doc(firebaseDb, 'threads', docId)).catch(() => setTersimpan(false))
+      }
     },
-    [ubah],
+    [ubahLokal],
   )
 
   return {

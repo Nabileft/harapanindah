@@ -1,4 +1,6 @@
-import { useCallback, useRef, useState } from 'react'
+import { collection, deleteDoc, doc, onSnapshot, orderBy, query, setDoc, updateDoc } from 'firebase/firestore'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { bersihkanUndefined, firebaseAktif, firebaseAuth, firebaseDb } from '../../lib/firebase'
 import { contohRab } from './data/contoh'
 import { muatRab, simpanRab } from './storage'
 import type { AcaraRab, PengeluaranRab } from './types'
@@ -22,23 +24,65 @@ const idBaru = () =>
     : `rab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
 function dataAwal(): AcaraRab[] {
+  if (firebaseAktif) return []
   return muatRab() ?? contohRab()
 }
 
 /**
- * Sumber data RAB (talangan & split bill tongkrongan).
- * Sementara disimpan di localStorage browser; saat Firebase siap, cukup isi hook ini yang diganti.
+ * Sumber data Dana Talang (split bill tongkrongan).
+ * Otomatis tersinkron real-time ke Cloud Firestore bila Firebase aktif,
+ * dengan fallback localStorage bila env belum terisi.
  */
 export function useRab() {
   const [acara, setAcara] = useState<AcaraRab[]>(dataAwal)
   const [tersimpan, setTersimpan] = useState(true)
   const terakhir = useRef(acara)
 
-  const ubah = useCallback((fn: (list: AcaraRab[]) => AcaraRab[]) => {
+  useEffect(() => {
+    if (!firebaseAktif || !firebaseDb) return
+    const q = query(collection(firebaseDb, 'dana_talang'), orderBy('dibuat', 'desc'))
+    const unsubscribe = onSnapshot(
+      q,
+      (snap) => {
+        const list: AcaraRab[] = snap.docs.map((d) => {
+          const data = d.data() as Partial<AcaraRab>
+          return {
+            id: d.id,
+            nama: typeof data.nama === 'string' ? data.nama : 'Acara',
+            tanggal: typeof data.tanggal === 'string' ? data.tanggal : undefined,
+            pengeluaran: Array.isArray(data.pengeluaran) ? data.pengeluaran : [],
+            dibuatOleh: typeof data.dibuatOleh === 'string' ? data.dibuatOleh : undefined,
+            dibuat: typeof data.dibuat === 'number' ? data.dibuat : Date.now(),
+          }
+        })
+        terakhir.current = list
+        setAcara(list)
+        setTersimpan(true)
+      },
+      () => {
+        setTersimpan(false)
+      },
+    )
+    return () => unsubscribe()
+  }, [])
+
+  const ubahLokal = useCallback((fn: (list: AcaraRab[]) => AcaraRab[]) => {
     const berikut = fn(terakhir.current)
     terakhir.current = berikut
     setAcara(berikut)
-    setTersimpan(simpanRab(berikut))
+    if (!firebaseAktif) {
+      setTersimpan(simpanRab(berikut))
+    }
+    return berikut
+  }, [])
+
+  const simpanPengeluaranCloud = useCallback((acaraId: string, pengeluaran: PengeluaranRab[]) => {
+    if (!firebaseAktif || !firebaseDb) return
+    void updateDoc(doc(firebaseDb, 'dana_talang', acaraId), {
+      pengeluaran: bersihkanUndefined(pengeluaran),
+    })
+      .then(() => setTersimpan(true))
+      .catch(() => setTersimpan(false))
   }, [])
 
   const tambahAcara = useCallback(
@@ -51,17 +95,32 @@ export function useRab() {
         dibuatOleh: input.dibuatOleh,
         dibuat: Date.now(),
       }
-      ubah((list) => [baru, ...list])
+      ubahLokal((list) => [baru, ...list])
+
+      if (firebaseAktif && firebaseDb) {
+        const ownerUid = firebaseAuth?.currentUser?.uid
+        void setDoc(
+          doc(firebaseDb, 'dana_talang', baru.id),
+          bersihkanUndefined({ ...baru, ownerUid }),
+        )
+          .then(() => setTersimpan(true))
+          .catch(() => setTersimpan(false))
+      }
       return baru
     },
-    [ubah],
+    [ubahLokal],
   )
 
   const hapusAcara = useCallback(
     (acaraId: string) => {
-      ubah((list) => list.filter((item) => item.id !== acaraId))
+      ubahLokal((list) => list.filter((item) => item.id !== acaraId))
+      if (firebaseAktif && firebaseDb) {
+        void deleteDoc(doc(firebaseDb, 'dana_talang', acaraId))
+          .then(() => setTersimpan(true))
+          .catch(() => setTersimpan(false))
+      }
     },
-    [ubah],
+    [ubahLokal],
   )
 
   const tambahPengeluaran = useCallback(
@@ -78,32 +137,36 @@ export function useRab() {
         lunas: [],
         dibuat: Date.now(),
       }
-      ubah((list) =>
+      const berikut = ubahLokal((list) =>
         list.map((ev) =>
           ev.id === acaraId ? { ...ev, pengeluaran: [baru, ...ev.pengeluaran] } : ev,
         ),
       )
+      const target = berikut.find((ev) => ev.id === acaraId)
+      if (target) simpanPengeluaranCloud(acaraId, target.pengeluaran)
       return baru
     },
-    [ubah],
+    [ubahLokal, simpanPengeluaranCloud],
   )
 
   const hapusPengeluaran = useCallback(
     (acaraId: string, itemId: string) => {
-      ubah((list) =>
+      const berikut = ubahLokal((list) =>
         list.map((ev) =>
           ev.id === acaraId
             ? { ...ev, pengeluaran: ev.pengeluaran.filter((it) => it.id !== itemId) }
             : ev,
         ),
       )
+      const target = berikut.find((ev) => ev.id === acaraId)
+      if (target) simpanPengeluaranCloud(acaraId, target.pengeluaran)
     },
-    [ubah],
+    [ubahLokal, simpanPengeluaranCloud],
   )
 
   const tandaiLunas = useCallback(
     (acaraId: string, itemId: string, nama: string) => {
-      ubah((list) =>
+      const berikut = ubahLokal((list) =>
         list.map((ev) => {
           if (ev.id !== acaraId) return ev
           return {
@@ -117,13 +180,15 @@ export function useRab() {
           }
         }),
       )
+      const target = berikut.find((ev) => ev.id === acaraId)
+      if (target) simpanPengeluaranCloud(acaraId, target.pengeluaran)
     },
-    [ubah],
+    [ubahLokal, simpanPengeluaranCloud],
   )
 
   const lunasiPasangan = useCallback(
     (acaraId: string, dari: string, ke: string) => {
-      ubah((list) =>
+      const berikut = ubahLokal((list) =>
         list.map((ev) => {
           if (ev.id !== acaraId) return ev
           return {
@@ -137,8 +202,10 @@ export function useRab() {
           }
         }),
       )
+      const target = berikut.find((ev) => ev.id === acaraId)
+      if (target) simpanPengeluaranCloud(acaraId, target.pengeluaran)
     },
-    [ubah],
+    [ubahLokal, simpanPengeluaranCloud],
   )
 
   return {

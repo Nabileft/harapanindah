@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function masuk() {
+      return request.auth != null;
+    }
+
+    function adalahAdmin() {
+      return masuk() && request.auth.token.email == 'admin@harapanindah.local';
+    }
+
+    function pemilikAtauAdmin() {
+      return adalahAdmin() || (masuk() && resource.data.ownerUid == request.auth.uid);
+    }
+
+    function buatSebagaiPemilikAtauAdmin() {
+      return adalahAdmin() || (masuk() && request.resource.data.ownerUid == request.auth.uid);
+    }
+
+    // Profil pengguna
+    match /users/{uid} {
+      allow read: if true;
+      allow create, update, delete: if adalahAdmin() || (masuk() && request.auth.uid == uid);
+    }
+
+    // Jejak Kita (pin peta & metadata foto)
+    match /jejak/{id} {
+      allow read: if true;
+      allow create: if buatSebagaiPemilikAtauAdmin();
+      allow update, delete: if pemilikAtauAdmin();
+    }
+
+    // Dana Talang (acara dibuat pemilik/admin; anggota login boleh ikut tambah pengeluaran / tandai lunas)
+    match /dana_talang/{id} {
+      allow read: if true;
+      allow create: if buatSebagaiPemilikAtauAdmin();
+      allow update: if masuk();
+      allow delete: if pemilikAtauAdmin();
+    }
+
+    // Langganan (hanya pemilik langganan atau admin yang bisa ubah/hapus)
+    match /langganan/{id} {
+      allow read: if true;
+      allow create: if buatSebagaiPemilikAtauAdmin();
+      allow update, delete: if pemilikAtauAdmin();
+    }
+
+    // Thread (kiriman baru harus pakai uid sendiri atau admin; user login boleh like/balas)
+    match /threads/{id} {
+      allow read: if true;
+      allow create: if buatSebagaiPemilikAtauAdmin();
+      allow update: if masuk();
+      allow delete: if pemilikAtauAdmin();
+    }
+
+    // Media foto terkompresi (Spark plan)
+    match /media/{id} {
+      allow read: if true;
+      allow create: if buatSebagaiPemilikAtauAdmin();
+      allow update, delete: if pemilikAtauAdmin();
+    }
+  }
+}

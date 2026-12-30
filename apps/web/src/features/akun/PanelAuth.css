@@ -1,10 +1,11 @@
-/* Panel login / daftar bersama untuk RAB, Langganan, Jejak Kita, dan Thread. */
+/* Panel login / daftar bersama untuk Dana Talang, Langganan, Jejak Kita, dan Thread. */
 
 .auth-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: clamp(1.1rem, 2.5vw, 1.5rem);
+  gap: 1.25rem;
+  padding: clamp(1.75rem, 3.5vw, 2.4rem) clamp(1.25rem, 3vw, 2rem);
   border: 1px solid var(--color-line);
   border-radius: 0;
   background: #ffffff;
@@ -12,102 +13,41 @@
   animation: auth-panel-in 0.28s var(--ease-soft);
 }
 
+.auth-panel-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 1.15rem;
+}
+
 .auth-panel-head {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: 2.5rem;
+  text-align: center;
 }
 
 .auth-panel-title {
   margin: 0;
-  font-size: 1.2rem;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-family: var(--font-banner);
+  font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+  font-weight: 485;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  text-align: center;
 }
 
 .auth-panel-sub {
-  margin: 0.25rem 0 0;
+  margin: 0.5rem 0 0;
   color: var(--color-ink-muted);
   font-size: 0.875rem;
-}
-
-.auth-panel-label {
-  margin: 0 0 0.5rem;
-  color: var(--color-ink-soft);
-  font-size: 0.8125rem;
-  font-weight: 400;
-}
-
-.auth-panel-quick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.auth-panel-quick-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0.65rem 0.35rem 0.35rem;
-  border: 1px solid rgb(10 10 10 / 0.2);
-  border-radius: 0;
-  background: #ffffff;
-  color: var(--color-ink);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 400;
-  cursor: pointer;
-  transition: border-color 0.2s;
-}
-
-.auth-panel-quick-btn:hover {
-  border-color: var(--color-ink);
-}
-
-.auth-panel-quick-btn:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
-.auth-panel-avatar {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 1.35rem;
-  height: 1.35rem;
-  border-radius: 0;
-  background: var(--color-ink);
-  color: #ffffff;
-  font-size: 0.7rem;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.auth-panel-divider {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: var(--color-ink-muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.auth-panel-divider::before,
-.auth-panel-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--color-line);
+  text-align: center;
 }
 
 .auth-panel-modes {
   display: flex;
-  gap: 1.25rem;
+  justify-content: center;
+  gap: 1.5rem;
   border-bottom: 1px solid var(--color-line);
 }
 

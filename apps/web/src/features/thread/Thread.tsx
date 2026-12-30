@@ -48,7 +48,7 @@ export function Thread({
   kenangan: MemoriesStore
   onBukaFitur: (id: string) => void
 }) {
-  const { akun, keluar } = usePengguna()
+  const { akun, isAdmin, keluar } = usePengguna()
   const { posts, mediaUrls, kirim, balas, suka, hapus, hapusBalasan, tersimpan } = store
   const [filter, setFilter] = useState<Filter>('semua')
   const [gantiAkun, setGantiAkun] = useState(false)
@@ -170,6 +170,7 @@ export function Thread({
               mediaUrls={mediaUrls}
               sekarang={sekarang}
               akunUsername={akun?.username ?? null}
+              isAdmin={isAdmin}
               kenangan={kenangan}
               tampilBalasan={terbukaBalasan[post.id] ?? post.balasan.length > 0}
               onToggleBalasan={() =>
@@ -206,10 +207,6 @@ export function Thread({
       {!tersimpan && (
         <p className="form-error">Perubahan belum tersimpan karena browser ini tidak mengizinkan penyimpanan.</p>
       )}
-      <p className="form-note">
-        Untuk sementara akun, kiriman, foto, dan video Thread disimpan di browser ini saja (teks di localStorage,
-        media di IndexedDB). Setelah tersambung ke Firebase, semua anggota melihat dan membalas di feed yang sama.
-      </p>
 
       {fotoBesar && (
         <div
@@ -322,8 +319,8 @@ function Komposer({
         setIsi('')
         if (areaRef.current) areaRef.current.style.height = 'auto'
       }
-    } catch {
-      setErrorMedia('Gagal menyimpan foto/video di browser ini.')
+    } catch (err) {
+      setErrorMedia(err instanceof Error ? err.message : 'Gagal mengirim kiriman.')
     } finally {
       setMengirim(false)
     }
@@ -431,6 +428,7 @@ function KartuKiriman({
   mediaUrls,
   sekarang,
   akunUsername,
+  isAdmin,
   kenangan,
   tampilBalasan,
   onToggleBalasan,
@@ -446,6 +444,7 @@ function KartuKiriman({
   mediaUrls: Record<string, MediaUrlEntry>
   sekarang: number
   akunUsername: string | null
+  isAdmin: boolean
   kenangan: MemoriesStore
   tampilBalasan: boolean
   onToggleBalasan: () => void
@@ -460,7 +459,7 @@ function KartuKiriman({
   const [konfirmasi, setKonfirmasi] = useState(false)
   const [teksBalas, setTeksBalas] = useState('')
   const sudahDisukai = akunUsername ? post.disukaiOleh.includes(akunUsername) : false
-  const milikSendiri = akunUsername !== null && post.penulis.username === akunUsername
+  const milikSendiri = akunUsername !== null && (isAdmin || post.penulis.username === akunUsername)
   const adaGaris = tampilBalasan && (post.balasan.length > 0 || akunUsername !== null)
 
   const mediaSiapTampil = (post.media ?? []).filter((item) => Boolean(mediaUrls[item.id]))
@@ -644,7 +643,7 @@ function KartuKiriman({
                         </time>
                       </p>
                       <p className="th-text">{balasan.isi}</p>
-                      {akunUsername === balasan.penulis.username && (
+                      {(isAdmin || akunUsername === balasan.penulis.username) && (
                         <button
                           type="button"
                           className="th-reply-del"
